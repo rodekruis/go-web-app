@@ -1,4 +1,7 @@
-import { toPng } from 'html-to-image';
+import {
+    toCanvas,
+    toPng,
+} from 'html-to-image';
 import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
 const screenCapturePixelRatio = 2;
@@ -68,15 +71,6 @@ export function captureElementClone(element: HTMLElement) {
         .finally(() => host.remove());
 }
 
-function loadImage(source: string) {
-    return new Promise<HTMLImageElement>((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error('Failed to load captured image'));
-        image.src = source;
-    });
-}
-
 // Capture handler to fetch a filtered view of the NRW map,
 // with an exclusion list of elements to ignore
 function captureNrwMap(
@@ -117,13 +111,12 @@ function captureNrwMap(
             mapCanvasRect.height,
         );
 
-        const overlayDataUrl = await toPng(wrapper, {
+        const overlayCanvas = await toCanvas(wrapper, {
             cacheBust: true,
             pixelRatio: screenCapturePixelRatio,
             filter: (node) => !excluded.has(node),
         });
-        const overlayImage = await loadImage(overlayDataUrl);
-        context.drawImage(overlayImage, 0, 0, width, height);
+        context.drawImage(overlayCanvas, 0, 0, width, height);
 
         return { dataUrl: outputCanvas.toDataURL('image/png'), aspectRatio: width / height };
     };
