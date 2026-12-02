@@ -78,6 +78,24 @@ export type MapView = {
     followCenterAndZoom?: boolean;
 };
 
+/**
+ * We get the country/countries from the URL, either via the route (embedded) or
+ * via GET params (standalone). These are the possible states we can get into when reading
+ * these values.
+ */
+export enum NrwCountrySelectionState {
+    /** Supported countries have not loaded yet, or routing is still pending. */
+    Pending = 'pending',
+    /** In standalone mode, no countries were provided in the URL. */
+    NoCountriesProvided = 'noCountriesProvided',
+    /** Every provided country is supported. */
+    SupportedCountriesProvided = 'supportedCountriesProvided',
+    /** At least one provided country is supported and at least one is unsupported. */
+    PartiallySupportedCountriesProvided = 'partiallySupportedCountriesProvided',
+    /** Countries were provided, but none are supported. */
+    NoSupportedCountriesProvided = 'noSupportedCountriesProvided',
+}
+
 export type NrwEvent = NrwApiResponse<'/events'>[number];
 export type NrwEventHazardType = NrwEvent['hazardType'];
 export type NrwEventIdChangeHandler = (eventId: NrwEvent['eventId'] | undefined) => void;

@@ -37,10 +37,8 @@ import useNrwLayers from './hooks/useNrwLayers';
 import useNrwMapView from './hooks/useNrwMapView';
 import useNrwSearchParams from './hooks/useNrwSearchParams';
 import NrwAdminAreasProvider from './NrwAdminAreasProvider';
-import {
-    getEventCountries,
-    getUnsupportedCountryErrors,
-} from './utils';
+import { getEventCountries } from './utils';
+import { getCountrySelectionViewState } from './viewUtils';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
@@ -69,13 +67,27 @@ export function Component() {
 
     const nrwCountriesContext = useNrwCountries();
     const { supportedCountries } = nrwCountriesContext;
+    const standalone = nrwStandalone ?? false;
 
-    const supportedUrlCountries = isDefined(supportedCountries) && isDefined(urlCountries)
-        ? urlCountries.filter((country) => supportedCountries.includes(country))
-        : undefined;
+    // Pure logic so separated into a util for testability.
+    const {
+        supportedUrlCountries,
+        showUnsupportedCountriesNotice,
+        showUnsupportedCountriesFullpageError,
+        skipEventFetching,
+        countrySelectionPending,
+    } = getCountrySelectionViewState({
+        standalone,
+        supportedCountries,
+        urlCountries,
+        routingCountryPending,
+        rawCountriesFromUrlParams,
+    });
 
     const nrwEventsContext = useNrwEvents({
+        skipEventFetching,
         countries: supportedUrlCountries,
+        countrySelectionPending,
         selectedEventId,
         onSelectedEventIdChange: handleSelectedEventIdChange,
     });
@@ -85,17 +97,6 @@ export function Component() {
 
     const eventCountries = getEventCountries(events ?? []);
     const countries = urlCountries?.length ? urlCountries : eventCountries;
-
-    const {
-        showUnsupportedCountriesNotice,
-        showUnsupportedCountriesFullpageError,
-    } = getUnsupportedCountryErrors({
-        standalone: nrwStandalone ?? false,
-        supportedCountries,
-        urlCountries,
-        routingCountryPending,
-        rawCountriesFromUrlParams,
-    });
 
     const mapCountries = isDefined(selectedEvent)
         ? undefined // NrwShapeLayer will handle the map zoom when an event is selected.
@@ -136,7 +137,7 @@ export function Component() {
     const legendBannerRef = useRef<HTMLDivElement>(null);
 
     // Standalone only: embedded mode has no navbar to put the button in.
-    const exportButton = nrwStandalone ? (
+    const exportButton = standalone ? (
         <NrwPdfExport
             eventsPanelRef={eventsPanelRef}
             legendBannerRef={legendBannerRef}
@@ -153,7 +154,7 @@ export function Component() {
             urlPlaceCode={placeCodeFromUrlParams}
             onUrlPlaceCodeChange={handleUrlPlaceCodeChange}
         >
-            {!nrwStandalone && eventNotFound && <NrwEventNotFoundBanner key={selectedEventId} />}
+            {!standalone && eventNotFound && <NrwEventNotFoundBanner key={selectedEventId} />}
             <div className={styles.mapAndLegend}>
                 <ListView
                     className={styles.mapGrid}
@@ -186,7 +187,7 @@ export function Component() {
         <NrwCountriesContext.Provider value={nrwCountriesContext}>
             <NrwEventsContext.Provider value={nrwEventsContext}>
                 <NrwScreenCaptureContext.Provider value={nrwScreenCaptureContext}>
-                    {nrwStandalone ? (
+                    {standalone ? (
                         <div className={styles.countryProfileNrwStandalone}>
                             <NrwNavbar actions={exportButton}>
                                 {showUnsupportedCountriesNotice && (
