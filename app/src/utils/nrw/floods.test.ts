@@ -12,8 +12,8 @@ import {
 
 import {
     formatNrwDischarge,
+    getNrwAlertThreshold,
     getNrwForecastMarkers,
-    getNrwReachedSeverityThreshold,
     getNrwThresholdAlertClass,
     getNrwThresholdReachedIndex,
     getNrwTimeSeriesIndex,
@@ -48,32 +48,35 @@ function createAlertDetails(
 }
 
 function createFloodsDetails(
-    peakValue: number,
+    returnPeriod: number | null,
     returnPeriodThresholds: NrwReturnPeriodThreshold[],
 ): NrwFloodsDetails {
     return {
         stationCode: 'G1045',
         stationName: 'Tendaho',
-        alertDetails: { ...createAlertDetails([peakValue], ''), peakValue },
+        alertDetails: { ...createAlertDetails([1413], ''), returnPeriod },
         returnPeriodThresholds,
     };
 }
 
-describe('getNrwReachedSeverityThreshold', () => {
+describe('getNrwAlertThreshold', () => {
     const thresholds = [
         createThreshold(2, 1143, 'low'),
         createThreshold(5, 1346, 'medium'),
         createThreshold(10, 1481, 'high'),
     ];
 
-    test('is the highest severity threshold that the peak reaches', () => {
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(1413, thresholds)))
+    test('is the severity threshold of the return period from the API', () => {
+        expect(getNrwAlertThreshold(createFloodsDetails(5, thresholds)))
             .toEqual(thresholds[1]);
     });
 
-    test('includes a threshold that the peak reaches exactly', () => {
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(1481, thresholds)))
-            .toEqual(thresholds[2]);
+    test('is a lower threshold than the peak reaches when the API refers to it', () => {
+        // Arrange: the peak (1413) reaches the 5 year threshold, the alert refers to the 2 year one
+        const floodsDetails = createFloodsDetails(2, thresholds);
+
+        // Act & Assert
+        expect(getNrwAlertThreshold(floodsDetails)).toEqual(thresholds[0]);
     });
 
     test('skips thresholds without severity class', () => {
@@ -81,39 +84,12 @@ describe('getNrwReachedSeverityThreshold', () => {
         const withExtraThreshold = [...thresholds, createThreshold(20, 1600, null)];
 
         // Act & Assert
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(1700, withExtraThreshold)))
-            .toEqual(thresholds[2]);
-    });
-
-    test('is undefined when the peak stays below every threshold', () => {
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(1000, thresholds)))
+        expect(getNrwAlertThreshold(createFloodsDetails(20, withExtraThreshold)))
             .toBeUndefined();
     });
 
-    test('does not depend on the order of the thresholds', () => {
-        expect(getNrwReachedSeverityThreshold(
-            createFloodsDetails(1500, [...thresholds].reverse()),
-        )).toEqual(thresholds[2]);
-    });
-
-    test('is the lowest single threshold, as higher ones are only reached return periods', () => {
-        // Arrange: the API classifies all reached return periods above a single threshold
-        const singleThresholds = [
-            createThreshold(10, 9559, 'singleThreshold'),
-            createThreshold(5, 8417, 'singleThreshold'),
-            createThreshold(20, 10655, 'singleThreshold'),
-        ];
-
-        // Act & Assert
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(11364, singleThresholds)))
-            .toEqual(singleThresholds[1]);
-    });
-
-    test('is undefined when the peak stays below a single threshold', () => {
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(
-            8000,
-            [createThreshold(5, 8417, 'singleThreshold')],
-        ))).toBeUndefined();
+    test('is undefined when the API returns no return period', () => {
+        expect(getNrwAlertThreshold(createFloodsDetails(null, thresholds))).toBeUndefined();
     });
 
     test('is the configured level, not a higher return period with the same class', () => {
@@ -126,8 +102,7 @@ describe('getNrwReachedSeverityThreshold', () => {
         ];
 
         // Act & Assert
-        expect(getNrwReachedSeverityThreshold(createFloodsDetails(124, levels)))
-            .toEqual(levels[2]);
+        expect(getNrwAlertThreshold(createFloodsDetails(5, levels))).toEqual(levels[2]);
     });
 });
 

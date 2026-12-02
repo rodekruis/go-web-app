@@ -99,17 +99,34 @@ describe('NrwFloodsEventDetails', () => {
         expect(screen.getByText('90% probability of exceeding the 5 year return period')).toBeInTheDocument();
     });
 
-    test('names the highest severity threshold reached in the probability, not the return period', () => {
+    test('shows the threshold the alert refers to, also below the threshold the peak reaches', () => {
+        // Arrange: the peak reaches the 5 year threshold, the alert refers to the 2 year one
+        const toggle = renderForecast(createFloodsDetails({ returnPeriod: 2 }));
+
+        // Act
+        fireEvent.click(toggle);
+
+        // Assert
+        expect(toggle).toHaveTextContent('River discharge forecast:2 year return period');
+        // The median reaches the 2 year threshold on the start day
+        expect(screen.getByText('Start Low threshold')).toBeInTheDocument();
+        expect(screen.queryByText('Medium threshold')).toBeNull();
+        expect(screen.getByText('90% probability of exceeding the 2 year return period')).toBeInTheDocument();
+    });
+
+    test('shows the threshold the alert refers to, not a higher return period the peak reaches', () => {
         // Arrange: the peak reaches a 20 year return period beyond the severity thresholds
-        const floodsDetails = createFloodsDetails({ returnPeriod: 20, peakValue: 1700 });
+        const floodsDetails = createFloodsDetails({ returnPeriod: 10, peakValue: 1700 });
         floodsDetails.returnPeriodThresholds.push(
             { returnPeriod: 20, thresholdValue: 1600, severityClass: null },
         );
 
         // Act
-        fireEvent.click(renderForecast(floodsDetails));
+        const toggle = renderForecast(floodsDetails);
+        fireEvent.click(toggle);
 
         // Assert
+        expect(toggle).toHaveTextContent('River discharge forecast:10 year return period');
         expect(screen.getByText('90% probability of exceeding the 10 year return period')).toBeInTheDocument();
     });
 

@@ -22,8 +22,8 @@ import {
 import { alertClassNames } from '#utils/nrw/colors';
 import {
     formatNrwDischarge,
+    getNrwAlertThreshold,
     getNrwForecastMarkers,
-    getNrwReachedSeverityThreshold,
     getNrwThresholdAlertClass,
     type NrwForecastMarker,
 } from '#utils/nrw/floods';
@@ -71,7 +71,12 @@ function NrwRiverDischargeChart(props: Props) {
         startAt,
     } = props;
     const { alertDetails, returnPeriodThresholds } = floodsDetails;
-    const { timeSeries, peakValue, probabilityOfExceedance } = alertDetails;
+    const {
+        timeSeries,
+        peakValue,
+        returnPeriod,
+        probabilityOfExceedance,
+    } = alertDetails;
 
     const strings = useTranslation(i18n);
 
@@ -132,7 +137,7 @@ function NrwRiverDischargeChart(props: Props) {
         .reverse();
     const rangePath = `M${[...rangeUpperPoints, ...rangeLowerPoints].join(' L')} Z`;
 
-    const reachedSeverityThreshold = getNrwReachedSeverityThreshold(floodsDetails);
+    const alertThreshold = getNrwAlertThreshold(floodsDetails);
     const thresholdTags: Record<NrwSeverityThreshold['severityClass'], string> = {
         low: strings.nrwRiverDischargeChartLowThresholdTag,
         medium: strings.nrwRiverDischargeChartMediumThresholdTag,
@@ -142,7 +147,7 @@ function NrwRiverDischargeChart(props: Props) {
     const markers: Marker[] = getNrwForecastMarkers(
         timeSeries,
         startAt,
-        reachedSeverityThreshold,
+        alertThreshold,
         returnPeriodThresholds,
     ).map((marker) => {
         if (marker.key === 'start') {
@@ -369,13 +374,13 @@ function NrwRiverDischargeChart(props: Props) {
                         </span>
                     </span>
                 </div>
-                {isDefined(probabilityOfExceedance) && isDefined(reachedSeverityThreshold) && (
+                {isDefined(probabilityOfExceedance) && isDefined(returnPeriod) && (
                     <div>
                         {resolveToString(
                             strings.nrwRiverDischargeChartProbability,
                             {
                                 probability: Math.round(probabilityOfExceedance * 100),
-                                returnPeriod: reachedSeverityThreshold.returnPeriod,
+                                returnPeriod,
                             },
                         )}
                     </div>

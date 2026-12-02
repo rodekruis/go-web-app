@@ -37,22 +37,15 @@ function getNrwSeverityThresholds(
     return [...lowestBySeverityClass.values()];
 }
 
-// The probability of exceedance refers to this threshold.
-export function getNrwReachedSeverityThreshold(
+// The severity threshold that the alert and its probability of exceedance refer to. It can be
+// lower than the highest threshold the median peak reaches.
+export function getNrwAlertThreshold(
     floodsDetails: NrwFloodsDetails,
 ): NrwSeverityThreshold | undefined {
-    const { returnPeriodThresholds, alertDetails: { peakValue } } = floodsDetails;
+    const { returnPeriodThresholds, alertDetails: { returnPeriod } } = floodsDetails;
 
     return getNrwSeverityThresholds(returnPeriodThresholds)
-        .filter((threshold) => threshold.thresholdValue <= peakValue)
-        .reduce<NrwSeverityThreshold | undefined>(
-            (highest, threshold) => (
-                isDefined(highest) && highest.returnPeriod >= threshold.returnPeriod
-                    ? highest
-                    : threshold
-            ),
-            undefined,
-        );
+        .find((threshold) => threshold.returnPeriod === returnPeriod);
 }
 
 type NrwTimeSeries = NrwFloodsDetails['alertDetails']['timeSeries'];
@@ -116,7 +109,7 @@ function getNrwLowestSeverityThreshold(
 export function getNrwForecastMarkers(
     timeSeries: NrwTimeSeries,
     startAt: string,
-    reachedSeverityThreshold: NrwSeverityThreshold | undefined,
+    alertThreshold: NrwSeverityThreshold | undefined,
     returnPeriodThresholds: NrwReturnPeriodThreshold[],
 ): NrwForecastMarker[] {
     function getMedianDuringForecast(index: number | undefined): number | undefined {
@@ -125,8 +118,8 @@ export function getNrwForecastMarkers(
 
     const markers: NrwForecastMarker[] = [];
 
-    const thresholdReachedIndex = isDefined(reachedSeverityThreshold)
-        ? getNrwThresholdReachedIndex(timeSeries, reachedSeverityThreshold.thresholdValue)
+    const thresholdReachedIndex = isDefined(alertThreshold)
+        ? getNrwThresholdReachedIndex(timeSeries, alertThreshold.thresholdValue)
         : undefined;
 
     // On the same day, the start joins the threshold reached in one marker.
@@ -143,7 +136,7 @@ export function getNrwForecastMarkers(
 
     const thresholdReachedValue = getMedianDuringForecast(thresholdReachedIndex);
     if (
-        isDefined(reachedSeverityThreshold)
+        isDefined(alertThreshold)
         && isDefined(thresholdReachedIndex)
         && isDefined(thresholdReachedValue)
     ) {
@@ -151,7 +144,7 @@ export function getNrwForecastMarkers(
             key: 'thresholdReached',
             index: thresholdReachedIndex,
             value: thresholdReachedValue,
-            severityClass: reachedSeverityThreshold.severityClass,
+            severityClass: alertThreshold.severityClass,
             withStart: startIndex === thresholdReachedIndex,
         });
     }
