@@ -358,7 +358,8 @@ const countryProfileNationalRiskWatch = customWrapRoute({
     parent: countryProfileLayout,
     path: 'national-risk-watch',
     component: {
-        render: () => import('#views/CountryProfileNationalRiskWatch'),
+        // FIXME: POC, the tab shows the placeholder risk watch of packages/nrw
+        render: () => import('#views/CountryProfileNrwPackage'),
         props: {},
     },
     context: {

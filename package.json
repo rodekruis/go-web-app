@@ -19,6 +19,8 @@
         "start:ui": "pnpm -F @ifrc-go/ui start",
         "build": "pnpm -F go-web-app build",
         "start": "pnpm -F go-web-app start",
+        "build:nrw": "pnpm -F @ifrc-go/nrw build",
+        "start:nrw": "pnpm -F @ifrc-go/nrw start",
         "generate:type": "pnpm -F go-web-app generate:type",
         "translatte:generate": "pnpm -F go-web-app translatte:generate",
         "preview": "pnpm -F go-web-app preview",

@@ -1,0 +1,6 @@
+.nrw-map-placeholder {
+    border: var(--go-ui-width-separator-sm) dashed var(--go-ui-color-separator);
+    border-radius: var(--go-ui-border-radius-md);
+    padding: var(--go-ui-spacing-md);
+    min-height: var(--go-ui-height-map-md);
+}

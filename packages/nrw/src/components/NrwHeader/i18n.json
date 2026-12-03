@@ -1,0 +1,7 @@
+{
+    "namespace": "nrwHeader",
+    "strings": {
+        "nrwHeaderTitle": "National Risk Watch",
+        "nrwHeaderExportLabel": "Export PDF"
+    }
+}

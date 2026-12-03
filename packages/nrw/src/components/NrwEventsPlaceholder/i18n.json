@@ -1,0 +1,7 @@
+{
+    "namespace": "nrwEventsPlaceholder",
+    "strings": {
+        "nrwEventsPlaceholderHeading": "Events",
+        "nrwEventsPlaceholderClearSelection": "Show all events"
+    }
+}
