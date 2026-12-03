@@ -15,7 +15,8 @@ import {
  * country from the route. Supported URL countries are returned for event filtering.
  *
  * @param standalone Whether the page is running in standalone mode.
- * @param supportedCountries Countries supported by the NRW API, or undefined while loading.
+ * @param supportedCountries Countries supported by the NRW API, if available.
+ * @param countriesPending Whether the NRW country catalog request is still pending.
  * @param urlCountries Parsed country codes from standalone URL parameters or the embedded route.
  * @param routingCountryPending Whether the embedded route country is still loading.
  * @param rawCountriesFromUrlParams Normalized raw standalone URL country tokens, including invalid
@@ -26,12 +27,14 @@ export function getNrwCountrySelection(
     {
         standalone,
         supportedCountries,
+        countriesPending,
         urlCountries,
         routingCountryPending = false,
         rawCountriesFromUrlParams,
     }: {
         standalone: boolean,
         supportedCountries: CountryCodeIso3[] | undefined,
+        countriesPending: boolean,
         urlCountries: CountryCodeIso3[] | undefined,
         routingCountryPending?: boolean,
         rawCountriesFromUrlParams: string[],
@@ -42,7 +45,7 @@ export function getNrwCountrySelection(
         : undefined;
 
     if (standalone) {
-        if (isNotDefined(supportedCountries)) {
+        if (countriesPending || isNotDefined(supportedCountries)) {
             return {
                 state: NrwCountrySelectionState.Pending,
                 supportedUrlCountries,
@@ -80,7 +83,7 @@ export function getNrwCountrySelection(
     }
 
     // Embedded
-    if (isNotDefined(supportedCountries) || routingCountryPending) {
+    if (countriesPending || isNotDefined(supportedCountries) || routingCountryPending) {
         return {
             state: NrwCountrySelectionState.Pending,
             supportedUrlCountries,

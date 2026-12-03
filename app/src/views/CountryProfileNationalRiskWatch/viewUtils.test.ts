@@ -23,6 +23,7 @@ function getSelection(overrides: Partial<CountrySelectionParams> = {}) {
     return getNrwCountrySelection({
         standalone: true,
         supportedCountries,
+        countriesPending: false,
         urlCountries: [],
         rawCountriesFromUrlParams: [],
         ...overrides,
@@ -32,7 +33,7 @@ function getSelection(overrides: Partial<CountrySelectionParams> = {}) {
 describe('getNrwCountrySelection', () => {
     describe('standalone mode', () => {
         test('returns pending until supported countries load', () => {
-            expect(getSelection({ supportedCountries: undefined }).state)
+            expect(getSelection({ supportedCountries: undefined, countriesPending: true }).state)
                 .toBe(NrwCountrySelectionState.Pending);
         });
 
@@ -79,6 +80,7 @@ describe('getNrwCountrySelection', () => {
             expect(getSelection({
                 standalone: false,
                 supportedCountries: undefined,
+                countriesPending: true,
                 urlCountries: undefined,
             }).state).toBe(NrwCountrySelectionState.Pending);
         });
@@ -118,6 +120,7 @@ function getViewState(overrides: Partial<CountrySelectionViewStateParams> = {}) 
     return getCountrySelectionViewState({
         standalone: true,
         supportedCountries,
+        countriesPending: false,
         urlCountries: [],
         rawCountriesFromUrlParams: [],
         ...overrides,
@@ -230,6 +233,7 @@ describe('getCountrySelectionViewState', () => {
             // Arrange
             const params = {
                 supportedCountries: undefined,
+                countriesPending: true,
                 urlCountries: [],
                 rawCountriesFromUrlParams: ['XXX'],
             };

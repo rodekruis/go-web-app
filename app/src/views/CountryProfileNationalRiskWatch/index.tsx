@@ -66,7 +66,8 @@ export function Component() {
     } = useNrwSearchParams();
 
     const nrwCountriesContext = useNrwCountries();
-    const { supportedCountries } = nrwCountriesContext;
+    // TODO: We don't handle country request errors yet, but we should.
+    const { supportedCountries, pending: countriesPending } = nrwCountriesContext;
     const standalone = nrwStandalone ?? false;
 
     // Pure logic so separated into a util for testability.
@@ -79,6 +80,7 @@ export function Component() {
     } = getCountrySelectionViewState({
         standalone,
         supportedCountries,
+        countriesPending,
         urlCountries,
         routingCountryPending,
         rawCountriesFromUrlParams,
