@@ -1,0 +1,15 @@
+{
+    "namespace": "nrwMapPlaceholder",
+    "strings": {
+        "nrwMapPlaceholderHeading": "Map",
+        "nrwMapPlaceholderDescription": "The Mapbox map with the exposure layers goes here.",
+        "nrwMapPlaceholderCountriesLabel": "Countries",
+        "nrwMapPlaceholderAllCountries": "All countries with events",
+        "nrwMapPlaceholderSelectedEventLabel": "Selected event",
+        "nrwMapPlaceholderNoEvent": "None",
+        "nrwMapPlaceholderApiLabel": "NRW API",
+        "nrwMapPlaceholderMapboxLabel": "Mapbox access token",
+        "nrwMapPlaceholderConfigured": "Configured",
+        "nrwMapPlaceholderMissing": "Missing"
+    }
+}

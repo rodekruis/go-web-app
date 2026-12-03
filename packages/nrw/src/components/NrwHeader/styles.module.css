@@ -1,0 +1,7 @@
+.nrw-header {
+    background-color: var(--go-ui-color-foreground);
+
+    .content {
+        max-width: none;
+    }
+}
