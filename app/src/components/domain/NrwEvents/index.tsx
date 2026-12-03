@@ -5,6 +5,7 @@ import {
     useMemo,
 } from 'react';
 import { faChevronLeft } from '@fortawesome/pro-regular-svg-icons';
+import { faCircleCheck } from '@fortawesome/pro-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     Container,
@@ -16,6 +17,7 @@ import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     _cs,
     isDefined,
+    isNotDefined,
 } from '@togglecorp/fujs';
 
 import NrwEventsContext from '#views/CountryProfileNationalRiskWatch/contexts/NrwEventsContext';
@@ -71,6 +73,9 @@ function NrwEvents(props: Props) {
         [selectedEvent, hoveredEventId, onEventSelect, onEventHoverChange],
     );
 
+    const noEvents = isNotDefined(events) || events.length === 0;
+    const showEmptyState = noEvents && !pending && !errored;
+
     const headingContent = (
         <>
             <span className={styles.headingLabel}>
@@ -78,7 +83,7 @@ function NrwEvents(props: Props) {
                     ? strings.nrwEventsAllEvents
                     : strings.nrwEventsHeading}
             </span>
-            {isDefined(events) && (
+            {!noEvents && (
                 <NumberOutput
                     className={styles.eventCount}
                     value={events.length}
@@ -115,20 +120,36 @@ function NrwEvents(props: Props) {
             spacing="md"
             withoutSpacingOpticalCorrection
         >
-            <List
-                className={styles.eventList}
-                data={visibleEvents}
-                keySelector={eventKeySelector}
-                renderer={NrwEventCard}
-                rendererParams={rendererParams}
-                pending={pending}
-                errored={errored}
-                filtered={false}
-                emptyMessage={strings.nrwEventsEmptyMessage}
-                errorMessage={strings.nrwEventsErrorMessage}
-                pendingMessage={strings.nrwEventsPendingMessage}
-                compact
-            />
+            {showEmptyState ? (
+                <div className={styles.emptyState}>
+                    <div className={styles.emptyIconCircle}>
+                        <FontAwesomeIcon
+                            className={styles.emptyIcon}
+                            icon={faCircleCheck}
+                        />
+                    </div>
+                    <div className={styles.emptyTitle}>
+                        {strings.nrwEventsEmptyTitle}
+                    </div>
+                    <div className={styles.emptyDescription}>
+                        {strings.nrwEventsEmptyDescription}
+                    </div>
+                </div>
+            ) : (
+                <List
+                    className={styles.eventList}
+                    data={visibleEvents}
+                    keySelector={eventKeySelector}
+                    renderer={NrwEventCard}
+                    rendererParams={rendererParams}
+                    pending={pending}
+                    errored={errored}
+                    filtered={false}
+                    errorMessage={strings.nrwEventsErrorMessage}
+                    pendingMessage={strings.nrwEventsPendingMessage}
+                    compact
+                />
+            )}
         </Container>
     );
 }
