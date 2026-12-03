@@ -11,7 +11,7 @@ This branch is a proof of concept: the dashboard is made of placeholder componen
 
 ```sh
 cp packages/nrw/sample.env packages/nrw/.env
-pnpm start:nrw   # standalone app on http://localhost:3001
+pnpm start:nrw   # standalone app on http://localhost:5000
 pnpm build:nrw   # standalone build in packages/nrw/build
 ```
 

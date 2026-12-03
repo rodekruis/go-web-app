@@ -25,7 +25,7 @@
         "generate:type:risk-api": "openapi-typescript ../go-risk-module-api/openapi-schema.yaml -o ./generated/riskTypes.ts --alphabetize",
         "generate:type:translations": "openapi-typescript ../cacheppuccino/openapi.json -o ./generated/translationTypes.ts --alphabetize",
         "prestart": "pnpm initialize:type",
-        "start": "pnpm -F @ifrc-go/ui build && vite",
+        "start": "vite",
         "prebuild": "pnpm initialize:type",
         "build": "pnpm -F @ifrc-go/ui build && vite build",
         "preview": "vite preview",
