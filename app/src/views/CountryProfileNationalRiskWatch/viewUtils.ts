@@ -118,9 +118,11 @@ export function getCountrySelectionViewState(
 
     return {
         supportedUrlCountries,
+        // 2 unsupported countries (and no supported) = notice
         showUnsupportedCountriesNotice: standalone
             && rawCountriesFromUrlParams.length > 1
             && hasUnsupportedCountrySelection,
+        // 1 unsupported country (and no supported) = full page error.
         showUnsupportedCountriesFullpageError: hasUnsupportedCountrySelection
             && (!standalone || rawCountriesFromUrlParams.length === 1),
         skipEventFetching: state === NrwCountrySelectionState.Pending
