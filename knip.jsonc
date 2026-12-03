@@ -55,6 +55,23 @@
                 "src/**/*.tsx!",
                 "src/**/*.ts!"
             ]
+        },
+        "packages/nrw": {
+            // Loaded by name through FlatCompat in eslint.config.ts
+            "ignoreDependencies": [
+                "@typescript-eslint/eslint-plugin",
+                "eslint-config-airbnb",
+                "eslint-plugin-import-newlines",
+                "eslint-plugin-jsx-a11y",
+                "eslint-plugin-react",
+                "eslint-plugin-react-hooks",
+                "eslint-plugin-react-refresh",
+                "eslint-plugin-simple-import-sort"
+            ],
+            "project": [
+                "src/**/*.ts!",
+                "src/**/*.tsx!"
+            ]
         }
     }
 }

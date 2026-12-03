@@ -62,8 +62,5 @@ export default defineConfig({
         // web-app-serve runtime placeholders. Set them at build time (CI build-args)
         // if analytics is wanted; leave them unset (as production historically did)
         // and no analytics script is injected.
-
-        // National Risk Watch
-        APP_NRW_STANDALONE: Schema.boolean.optional(),
     },
 });

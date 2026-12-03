@@ -1,7 +1,6 @@
 {
     "namespace": "countryProfileNationalRiskWatch",
     "strings": {
-        "nationalRiskWatchHeading": "National Risk Watch",
-        "nrwUnsupportedCountriesMessage": "One or more countries are not supported by NRW"
+        "nationalRiskWatchHeading": "National Risk Watch"
     }
 }

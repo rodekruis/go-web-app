@@ -2,6 +2,7 @@ packages:
   - app
   - packages/icons
   - packages/ui
+  - packages/nrw
   - packages/go-ui-storybook
 onlyBuiltDependencies:
   - '@swc/core'
