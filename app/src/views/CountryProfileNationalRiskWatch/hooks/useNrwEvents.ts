@@ -19,25 +19,32 @@ import {
 
 function useNrwEvents(props: {
     countries: CountryCodeIso3[] | undefined;
+    skipEventFetching: boolean;
+    countrySelectionPending: boolean;
     selectedEventId: NrwEvent['eventId'] | undefined;
     onSelectedEventIdChange: NrwEventSelectHandler;
     active?: boolean;
 }): NrwEventsContextProps {
     const {
         countries,
+        skipEventFetching,
+        countrySelectionPending,
         selectedEventId,
         onSelectedEventIdChange,
         active = true,
     } = props;
 
     const { response: events, pending, error } = useNrwRequest({
+        skip: skipEventFetching,
         url: '/events',
         apiType: 'nrw',
-        skip: !countries,
-        query: { active, countryCodesIso3: countries?.length ? countries.join(',') : undefined },
+        query: {
+            active,
+            countryCodesIso3: countries?.length ? countries.join(',') : undefined,
+        },
     });
 
-    const eventsPending = pending || !countries;
+    const eventsPending = pending || countrySelectionPending;
 
     const selectedEvent = events?.find((event) => event.eventId === selectedEventId);
 

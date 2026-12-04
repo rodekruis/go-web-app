@@ -13,9 +13,11 @@ import { isDefined } from '@togglecorp/fujs';
 
 import NrwEventNotFoundBanner from '#components/domain/NrwEventNotFoundBanner';
 import NrwEvents from '#components/domain/NrwEvents';
+import NrwInvalidCountryError from '#components/domain/NrwInvalidCountryError';
 import NrwLegendBanner from '#components/domain/NrwLegendBanner';
 import NrwMap from '#components/domain/NrwMap';
 import NrwNavbar from '#components/domain/NrwNavbar';
+import NrwNoticeBanner from '#components/domain/NrwNoticeBanner';
 import NrwPdfExport from '#components/domain/NrwPdfExport';
 import Page from '#components/Page';
 import {
@@ -23,17 +25,20 @@ import {
     nrwStandalone,
 } from '#config';
 
+import NrwCountriesContext from './contexts/NrwCountriesContext';
 import NrwEventsContext from './contexts/NrwEventsContext';
 import NrwScreenCaptureContext, {
     type NrwScreenCaptureContextProps,
     type NrwScreenCaptureHandler,
 } from './contexts/NrwScreenCaptureContext';
+import useNrwCountries from './hooks/useNrwCountries';
 import useNrwEvents from './hooks/useNrwEvents';
 import useNrwLayers from './hooks/useNrwLayers';
 import useNrwMapView from './hooks/useNrwMapView';
 import useNrwSearchParams from './hooks/useNrwSearchParams';
 import NrwAdminAreasProvider from './NrwAdminAreasProvider';
 import { getEventCountries } from './utils';
+import { getCountrySelectionViewState } from './viewUtils';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
@@ -49,6 +54,8 @@ export function Component() {
         latitudeFromUrlParams,
         longitudeFromUrlParams,
         urlCountries,
+        routingCountryPending,
+        rawCountriesFromUrlParams,
         handleMapViewChange,
         selectedEventId,
         handleSelectedEventIdChange,
@@ -58,16 +65,36 @@ export function Component() {
         handleUrlPlaceCodeChange,
     } = useNrwSearchParams();
 
+    const nrwCountriesContext = useNrwCountries();
+    // TODO: We don't handle country request errors yet, but we should.
+    const { supportedCountries, pending: countriesPending } = nrwCountriesContext;
+    const standalone = nrwStandalone ?? false;
+
+    // Pure logic so separated into a util for testability.
+    const {
+        supportedUrlCountries,
+        showUnsupportedCountriesNotice,
+        showUnsupportedCountriesFullpageError,
+        skipEventFetching,
+        countrySelectionPending,
+    } = getCountrySelectionViewState({
+        standalone,
+        supportedCountries,
+        countriesPending,
+        urlCountries,
+        routingCountryPending,
+        rawCountriesFromUrlParams,
+    });
+
     const nrwEventsContext = useNrwEvents({
-        countries: urlCountries,
+        skipEventFetching,
+        countries: supportedUrlCountries,
+        countrySelectionPending,
         selectedEventId,
         onSelectedEventIdChange: handleSelectedEventIdChange,
     });
     const {
-        events,
-        pending: eventsPending,
-        selectedEvent,
-        eventNotFound,
+        events, pending: eventsPending, selectedEvent, eventNotFound,
     } = nrwEventsContext;
 
     const eventCountries = getEventCountries(events ?? []);
@@ -86,11 +113,7 @@ export function Component() {
         isHistoryNavigation,
     });
 
-    const {
-        availableLayers,
-        visibleLayers,
-        handleLayerToggle,
-    } = useNrwLayers({
+    const { availableLayers, visibleLayers, handleLayerToggle } = useNrwLayers({
         visibleLayers: layersFromUrlParams,
         onVisibleLayersChange: setLayersFromUrlParams,
         selectedEvent,
@@ -115,25 +138,25 @@ export function Component() {
     const eventsPanelRef = useRef<HTMLDivElement>(null);
     const legendBannerRef = useRef<HTMLDivElement>(null);
 
-    const exportButton = countries.length > 0
-        ? (
-            <NrwPdfExport
-                eventsPanelRef={eventsPanelRef}
-                legendBannerRef={legendBannerRef}
-                countries={countries}
-            />
-        )
-        : undefined;
+    // Standalone only: embedded mode has no navbar to put the button in.
+    const exportButton = standalone ? (
+        <NrwPdfExport
+            eventsPanelRef={eventsPanelRef}
+            legendBannerRef={legendBannerRef}
+            countries={countries}
+            disabled={showUnsupportedCountriesFullpageError}
+        />
+    ) : undefined;
 
-    const content = (
+    const content = showUnsupportedCountriesFullpageError ? (
+        <NrwInvalidCountryError />
+    ) : (
         <NrwAdminAreasProvider
             event={selectedEvent}
             urlPlaceCode={placeCodeFromUrlParams}
             onUrlPlaceCodeChange={handleUrlPlaceCodeChange}
         >
-            {!nrwStandalone && eventNotFound && (
-                <NrwEventNotFoundBanner key={selectedEventId} />
-            )}
+            {!standalone && eventNotFound && <NrwEventNotFoundBanner key={selectedEventId} />}
             <div className={styles.mapAndLegend}>
                 <ListView
                     className={styles.mapGrid}
@@ -163,31 +186,35 @@ export function Component() {
     );
 
     return (
-        <NrwEventsContext.Provider value={nrwEventsContext}>
-            <NrwScreenCaptureContext.Provider value={nrwScreenCaptureContext}>
-                {nrwStandalone ? (
-                    <div className={styles.countryProfileNrwStandalone}>
-                        <NrwNavbar actions={exportButton}>
-                            {eventNotFound && (
-                                <NrwEventNotFoundBanner key={selectedEventId} />
-                            )}
-                        </NrwNavbar>
-                        <Page
-                            className={styles.page}
-                            title={appTitle}
-                            mainSectionContainerClassName={styles.mainSectionContainer}
-                            mainSectionClassName={styles.mainSection}
-                        >
-                            {content}
-                        </Page>
-                    </div>
-                ) : (
-                    <Container heading={strings.nationalRiskWatchHeading}>
-                        {content}
-                    </Container>
-                )}
-            </NrwScreenCaptureContext.Provider>
-        </NrwEventsContext.Provider>
+        <NrwCountriesContext.Provider value={nrwCountriesContext}>
+            <NrwEventsContext.Provider value={nrwEventsContext}>
+                <NrwScreenCaptureContext.Provider value={nrwScreenCaptureContext}>
+                    {standalone ? (
+                        <div className={styles.countryProfileNrwStandalone}>
+                            <NrwNavbar actions={exportButton}>
+                                {showUnsupportedCountriesNotice && (
+                                    <NrwNoticeBanner
+                                        key={rawCountriesFromUrlParams.join(',')}
+                                        message={strings.nrwUnsupportedCountriesMessage}
+                                    />
+                                )}
+                                {eventNotFound && <NrwEventNotFoundBanner key={selectedEventId} />}
+                            </NrwNavbar>
+                            <Page
+                                className={styles.page}
+                                title={appTitle}
+                                mainSectionContainerClassName={styles.mainSectionContainer}
+                                mainSectionClassName={styles.mainSection}
+                            >
+                                {content}
+                            </Page>
+                        </div>
+                    ) : (
+                        <Container heading={strings.nationalRiskWatchHeading}>{content}</Container>
+                    )}
+                </NrwScreenCaptureContext.Provider>
+            </NrwEventsContext.Provider>
+        </NrwCountriesContext.Provider>
     );
 }
 
