@@ -39,13 +39,17 @@ const events = [
     },
 ] as unknown as NrwEvent[];
 
-function renderNrwEvents(selectedEvent: NrwEvent | undefined) {
+function renderNrwEvents(
+    selectedEvent: NrwEvent | undefined,
+    overrides?: Partial<NrwEventsContextProps>,
+) {
     const onEventSelect = vi.fn();
     const contextValue: NrwEventsContextProps = {
         events,
         pending: false,
         errored: false,
         selectedEvent,
+        ...overrides,
         eventNotFound: false,
         hoveredEventId: undefined,
         onEventSelect,
@@ -107,5 +111,26 @@ describe('NrwEvents', () => {
         expect(backButton).toHaveTextContent(/^All events\s*2$/);
         expect(screen.getAllByRole('button')).toEqual([backButton]);
         expect(onEventSelect).toHaveBeenCalledWith(undefined);
+    });
+
+    test('shows the empty state without an event count when there are no events', () => {
+        // Arrange & Act
+        renderNrwEvents(undefined, { events: [] });
+
+        // Assert
+        expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(/^Events$/);
+        expect(screen.getByText('No active events')).toBeInTheDocument();
+        expect(
+            screen.getByText('The monitored areas currently show no active hazard alerts.'),
+        ).toBeInTheDocument();
+    });
+
+    test('shows the error message instead of the empty state when events fail to load', () => {
+        // Arrange & Act
+        renderNrwEvents(undefined, { events: undefined, errored: true });
+
+        // Assert
+        expect(screen.getByText('Events could not be loaded.')).toBeInTheDocument();
+        expect(screen.queryByText('No active events')).toBeNull();
     });
 });

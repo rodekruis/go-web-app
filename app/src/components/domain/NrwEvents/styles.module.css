@@ -32,4 +32,42 @@
         flex-direction: column;
         gap: var(--go-ui-spacing-xs);
     }
+
+    .empty-state {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+        gap: var(--go-ui-spacing-2xs);
+    }
+
+    .empty-icon-circle {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: var(--go-ui-color-gray-30);
+        inline-size: 44px;
+        block-size: 44px;
+    }
+
+    .empty-icon {
+        inline-size: 20px;
+        block-size: 20px;
+        color: var(--go-ui-color-text);
+    }
+
+    .empty-title {
+        color: var(--go-ui-color-text);
+        font-size: 18px;
+        font-weight: var(--go-ui-font-weight-semibold);
+    }
+
+    .empty-description {
+        max-inline-size: 320px;
+        line-height: 1.5;
+        color: var(--go-ui-color-text-light);
+        font-size: var(--go-ui-font-size-md);
+    }
 }

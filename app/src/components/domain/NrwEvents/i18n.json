@@ -3,7 +3,8 @@
     "strings": {
         "nrwEventsHeading": "Events",
         "nrwEventsAllEvents": "All events",
-        "nrwEventsEmptyMessage": "There are no events for the selected area.",
+        "nrwEventsEmptyTitle": "No active events",
+        "nrwEventsEmptyDescription": "The monitored areas currently show no active hazard alerts.",
         "nrwEventsErrorMessage": "Events could not be loaded.",
         "nrwEventsPendingMessage": "Loading events..."
     }
