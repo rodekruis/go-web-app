@@ -35,6 +35,11 @@ function useNrwMapFollowView(map: MapboxMap | undefined, mapView: MapView) {
             && Math.abs(mapCenter.lat - center.lat) < coordinateTolerance
             && Math.abs(mapCenter.lng - center.lng) < coordinateTolerance;
         if (isAtView) {
+            // A move that is still on its way elsewhere would end there, e.g. when the
+            // forward button reverts the back button before the map left the view.
+            if (map.isEasing()) {
+                map.stop();
+            }
             return;
         }
 

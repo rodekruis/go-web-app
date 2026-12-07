@@ -59,15 +59,31 @@ describe('useNrwMapFollowView', () => {
     });
 
     test('does not move the map to the map view it wrote itself, rounded', () => {
-        // Arrange
-        const { fake, rerenderMapView } = setup(eventView);
+        // Arrange: the map moved to the event, and ended a bit beside the rounded view it wrote.
+        const { fake, rerenderMapView } = setup(overviewView);
         fake.setCamera({ center: { lng: 34.77301249, lat: -16.04204949 }, zoom: 9.334 });
 
         // Act
-        rerenderMapView(createMapView(34.773012, -16.042049, 9.33));
+        rerenderMapView(eventView);
 
         // Assert
         expect(fake.flyToCalls).toHaveLength(0);
+        expect(fake.calls).not.toContain('stop');
+    });
+
+    test('stops the move of the back button when the forward button reverts it at once', () => {
+        // Arrange: the back button starts a move, which has not left the event yet.
+        const { fake, rerenderMapView } = setup(eventView);
+        rerenderMapView(overviewView);
+        expect(fake.map.isEasing()).toBe(true);
+
+        // Act: the forward button
+        rerenderMapView(eventView);
+
+        // Assert
+        expect(fake.calls).toContain('stop');
+        expect(fake.map.isEasing()).toBe(false);
+        expect(fake.flyToCalls).toHaveLength(1);
     });
 
     test('does not move the map to a map view that is not from the url', () => {

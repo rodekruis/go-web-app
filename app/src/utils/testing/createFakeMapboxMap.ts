@@ -64,6 +64,7 @@ function createFakeMapboxMap(): FakeMapboxMap {
     const fitBoundsCalls: FitBounds[] = [];
     const flyToCalls: { options: FlyToOptions; eventData: EventData }[] = [];
     let camera: FakeCamera = { center: { lng: 0, lat: 0 }, zoom: 0 };
+    let easing = false;
     let renderedFeatures: unknown[] = [];
     let style: object | undefined = {};
 
@@ -179,10 +180,19 @@ function createFakeMapboxMap(): FakeMapboxMap {
             calls.push('fitBounds');
             fitBoundsCalls.push(bounds);
         },
-        // The fake does not animate: the camera stays until a test sets it.
+        // The fake does not animate: the camera stays until a test sets it, and the
+        // move goes on until a test sets the camera or the move is stopped.
         flyTo(options: FlyToOptions, eventData?: EventData) {
             calls.push('flyTo');
             flyToCalls.push({ options, eventData });
+            easing = true;
+        },
+        isEasing() {
+            return easing;
+        },
+        stop() {
+            calls.push('stop');
+            easing = false;
         },
         getCenter() {
             return camera.center;
@@ -203,6 +213,7 @@ function createFakeMapboxMap(): FakeMapboxMap {
         flyToCalls,
         setCamera: (newCamera) => {
             camera = newCamera;
+            easing = false;
         },
         canvas,
         getLayerSpecification: (id) => layers.get(id),
