@@ -1,4 +1,7 @@
-import { useContext } from 'react';
+import {
+    useContext,
+    useId,
+} from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { RawButton } from '@ifrc-go/ui';
 import {
@@ -41,6 +44,7 @@ export default function NrwEventMarker(props: Props) {
 
     const { handleMouseEnter, handleMouseLeave } = useHoverChange(event.eventId, onHoverChange);
     const { map } = useContext(NrwMapContext);
+    const popupId = useId();
 
     // The popup sits above the marker by default. Flip it below when close to
     // the top edge, to the left when close to the right edge, and to the right
@@ -61,22 +65,33 @@ export default function NrwEventMarker(props: Props) {
             className={_cs(
                 styles.eventMarker,
                 alertClassNames[event.alertClass],
-                hovered && styles.hovered,
                 flipRight && styles.flipRight,
                 flipLeft && styles.flipLeft,
                 flipY && styles.flipY,
             )}
+            data-hovered={hovered || undefined}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
-            <RawButton className={styles.eventMarkerInner} name={event.eventId} onClick={onSelect}>
+            <RawButton
+                className={styles.eventMarkerInner}
+                name={event.eventId}
+                onClick={onSelect}
+                // The popup is hidden until hover, but still names the button
+                aria-labelledby={popupId}
+            >
                 <NrwEventMarkerIcon className={styles.eventMarkerGraphic} />
                 <FontAwesomeIcon
                     icon={hazardIcons[event.hazardType]}
                     className={styles.hazardIcon}
                 />
             </RawButton>
-            <NrwEventName className={styles.popup} event={event} stacked />
+            <NrwEventName
+                id={popupId}
+                className={styles.popup}
+                event={event}
+                stacked
+            />
         </div>
     );
 }

@@ -19,12 +19,18 @@ export type NrwEventNameEvent = Pick<NrwEvent, 'eventLabel' | 'hazardType' | 'st
 
 interface Props {
     className?: string;
+    id?: string;
     event: NrwEventNameEvent;
     stacked?: boolean;
 }
 
 function NrwEventName(props: Props) {
-    const { className, event, stacked } = props;
+    const {
+        className,
+        id,
+        event,
+        stacked,
+    } = props;
 
     const strings = useTranslation(i18n);
 
@@ -41,7 +47,7 @@ function NrwEventName(props: Props) {
 
     if (stacked) {
         return (
-            <div className={_cs(styles.nrwEventName, styles.stacked, className)}>
+            <div id={id} className={_cs(styles.nrwEventName, styles.stacked, className)}>
                 <div className={styles.title}>
                     {resolveToString(strings.nrwEventName, { hazard, label })}
                 </div>
@@ -55,7 +61,7 @@ function NrwEventName(props: Props) {
     const hazardIcon = hazardIcons[event.hazardType];
 
     return (
-        <div className={_cs(styles.nrwEventName, className)}>
+        <div id={id} className={_cs(styles.nrwEventName, className)}>
             <FontAwesomeIcon className={styles.hazardIcon} icon={hazardIcon} />
             <Heading className={styles.heading} level={5}>{name}</Heading>
         </div>

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
     faChevronDown,
     faChevronUp,
@@ -22,6 +23,7 @@ function NrwDataSource(props: Props) {
     const { forecastSource, expanded, onToggle } = props;
 
     const strings = useTranslation(i18n);
+    const detailsId = useId();
 
     return (
         <div className={styles.nrwDataSource}>
@@ -30,12 +32,17 @@ function NrwDataSource(props: Props) {
                 name={forecastSource.name}
                 onClick={onToggle}
                 aria-expanded={expanded}
+                // The details only exist while expanded
+                aria-controls={expanded ? detailsId : undefined}
             >
                 {forecastSource.title}
                 <FontAwesomeIcon icon={expanded ? faChevronUp : faChevronDown} />
             </RawButton>
             {expanded && (
-                <ul className={styles.details}>
+                <ul
+                    id={detailsId}
+                    className={styles.details}
+                >
                     <li>
                         {strings.nrwDataSourceDatasetLabel}
                         <span className={styles.value}>{forecastSource.dataset}</span>

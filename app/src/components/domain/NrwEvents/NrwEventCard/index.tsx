@@ -35,14 +35,15 @@ function NrwEventCard(props: Props) {
     const headerId = useId();
 
     return (
-        <div
+        <article
             className={_cs(
                 styles.nrwEventCard,
                 alertClassNames[event.alertClass],
                 expanded && styles.expanded,
-                hovered && styles.hovered,
                 className,
             )}
+            aria-labelledby={headerId}
+            data-hovered={hovered || undefined}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
@@ -59,9 +60,13 @@ function NrwEventCard(props: Props) {
                 <NrwEventName event={event} />
             </div>
             {expanded && (
-                <NrwEventDetail className={styles.detail} event={event} />
+                <NrwEventDetail
+                    className={styles.detail}
+                    event={event}
+                    labelledBy={headerId}
+                />
             )}
-        </div>
+        </article>
     );
 }
 
