@@ -119,7 +119,8 @@ describe('NrwEvents', () => {
 
         // Assert
         expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(/^Events$/);
-        expect(screen.getByText('No active events')).toBeInTheDocument();
+        expect(screen.getByRole('status', { name: 'No active events' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 5 })).toHaveTextContent(/^No active events$/);
         expect(
             screen.getByText('The monitored areas currently show no active hazard alerts.'),
         ).toBeInTheDocument();
