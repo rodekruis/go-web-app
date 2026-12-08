@@ -59,6 +59,7 @@
     }
 
     .empty-title {
+        margin: 0;
         color: var(--go-ui-color-text);
         font-size: 18px;
         font-weight: var(--go-ui-font-weight-semibold);

@@ -121,16 +121,20 @@ function NrwEvents(props: Props) {
             withoutSpacingOpticalCorrection
         >
             {showEmptyState ? (
-                <div className={styles.emptyState}>
+                <div
+                    className={styles.emptyState}
+                    role="status"
+                    aria-label={strings.nrwEventsEmptyTitle}
+                >
                     <div className={styles.emptyIconCircle}>
                         <FontAwesomeIcon
                             className={styles.emptyIcon}
                             icon={faCircleCheck}
                         />
                     </div>
-                    <div className={styles.emptyTitle}>
+                    <h5 className={styles.emptyTitle}>
                         {strings.nrwEventsEmptyTitle}
-                    </div>
+                    </h5>
                     <div className={styles.emptyDescription}>
                         {strings.nrwEventsEmptyDescription}
                     </div>
