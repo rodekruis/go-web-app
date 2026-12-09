@@ -1,6 +1,7 @@
 import {
     useCallback,
     useContext,
+    useId,
     useState,
 } from 'react';
 import {
@@ -42,10 +43,12 @@ import styles from './styles.module.css';
 interface Props {
     className?: string;
     event: NrwEvent;
+    // Id of the element that names the event, e.g. the event card header
+    labelledBy?: string;
 }
 
 function NrwEventDetail(props: Props) {
-    const { className, event } = props;
+    const { className, event, labelledBy } = props;
 
     const strings = useTranslation(i18n);
     const {
@@ -53,6 +56,7 @@ function NrwEventDetail(props: Props) {
         selectedAdminArea,
         drillUp,
     } = useContext(NrwAdminAreasContext);
+    const exposedAdminAreasHeadingId = useId();
     const [
         expandedForecastSourceName,
         setExpandedForecastSourceName,
@@ -88,7 +92,11 @@ function NrwEventDetail(props: Props) {
     }
 
     return (
-        <div className={_cs(styles.nrwEventDetail, className)}>
+        <div
+            className={_cs(styles.nrwEventDetail, className)}
+            role="group"
+            aria-labelledby={labelledBy}
+        >
             <div className={styles.panels}>
                 <div className={styles.fact}>
                     <FontAwesomeIcon className={styles.icon} icon={faClock} />
@@ -116,7 +124,9 @@ function NrwEventDetail(props: Props) {
                 <div className={styles.panel}>
                     <div className={styles.panelHeading}>
                         <FontAwesomeIcon className={styles.icon} icon={faMap} />
-                        {strings.nrwEventDetailExposedAdminAreasHeading}
+                        <span id={exposedAdminAreasHeadingId}>
+                            {strings.nrwEventDetailExposedAdminAreasHeading}
+                        </span>
                         {/* Always rendered, so the heading keeps its height when it shows */}
                         <Button
                             className={_cs(
@@ -136,7 +146,7 @@ function NrwEventDetail(props: Props) {
                             {strings.nrwEventDetailBackButton}
                         </Button>
                     </div>
-                    <NrwExposedAdminAreas />
+                    <NrwExposedAdminAreas labelledBy={exposedAdminAreasHeadingId} />
                 </div>
                 {event.hazardType === 'floods' && isDefined(event.hazardTypeDetails.floods) && (
                     <NrwFloodsEventDetails

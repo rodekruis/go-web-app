@@ -1,6 +1,7 @@
 {
     "namespace": "nrwLegendBanner",
     "strings": {
+        "nrwLegendBannerLabel": "Legend",
         "nrwLegendBannerNoLayersMessage": "Turn on layers to see event exposure on the map."
     }
 }

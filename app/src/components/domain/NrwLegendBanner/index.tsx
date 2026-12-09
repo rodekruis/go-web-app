@@ -35,7 +35,12 @@ function NrwLegendBanner(props: {
     switch (legend.state) {
         case NrwLegendState.NoEvent:
             return (
-                <div ref={elementRef} className={styles.nrwLegendBannerContent}>
+                <div
+                    ref={elementRef}
+                    className={styles.nrwLegendBannerContent}
+                    role="group"
+                    aria-label={strings.nrwLegendBannerLabel}
+                >
                     <NrwMarkerLegend />
                 </div>
             );
@@ -44,6 +49,8 @@ function NrwLegendBanner(props: {
                 <div
                     ref={elementRef}
                     className={_cs(styles.nrwLegendBannerContent, styles.message)}
+                    role="group"
+                    aria-label={strings.nrwLegendBannerLabel}
                 >
                     <FontAwesomeIcon
                         icon={faCircleExclamation}
@@ -54,7 +61,12 @@ function NrwLegendBanner(props: {
             );
         case NrwLegendState.Items:
             return (
-                <div ref={elementRef} className={styles.nrwLegendBannerContent}>
+                <div
+                    ref={elementRef}
+                    className={styles.nrwLegendBannerContent}
+                    role="group"
+                    aria-label={strings.nrwLegendBannerLabel}
+                >
                     {legend.items.map((item) => (
                         <NrwLegendItem
                             key={item.layerName}

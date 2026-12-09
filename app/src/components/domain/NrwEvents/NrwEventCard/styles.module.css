@@ -4,7 +4,7 @@
     color: var(--go-ui-color-text);
 
     &:not(.expanded):hover,
-    &:not(.expanded).hovered {
+    &:not(.expanded)[data-hovered] {
         box-shadow: inset var(--go-ui-width-separator-md) 0 0 var(--nrw-color-alert);
         background-color: var(--nrw-color-alert-tint);
     }

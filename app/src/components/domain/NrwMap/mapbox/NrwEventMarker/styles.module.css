@@ -69,7 +69,7 @@
         bottom: auto;
     }
 
-    &.hovered {
+    &[data-hovered] {
         .event-marker-inner {
             transform: scale(1.2);
         }
@@ -88,6 +88,6 @@
     }
 }
 
-:global(.mapboxgl-marker):has(> .event-marker.hovered) {
+:global(.mapboxgl-marker):has(> .event-marker[data-hovered]) {
     z-index: 1;
 }

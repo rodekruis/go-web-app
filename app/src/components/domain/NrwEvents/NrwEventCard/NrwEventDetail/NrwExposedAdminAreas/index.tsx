@@ -51,10 +51,12 @@ function getExposedAdminAreaRows(
 
 interface Props {
     className?: string;
+    // Id of the heading that names the table
+    labelledBy?: string;
 }
 
 function NrwExposedAdminAreas(props: Props) {
-    const { className } = props;
+    const { className, labelledBy } = props;
 
     const strings = useTranslation(i18n);
     const {
@@ -143,7 +145,10 @@ function NrwExposedAdminAreas(props: Props) {
                     />
                 </div>
             </div>
-            <table className={styles.exposedAdminAreasTable}>
+            <table
+                className={styles.exposedAdminAreasTable}
+                aria-labelledby={labelledBy}
+            >
                 <thead>
                     <tr>
                         <th>
