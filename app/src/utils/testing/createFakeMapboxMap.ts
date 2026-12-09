@@ -6,6 +6,13 @@ import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
 type LayerSpecification = Parameters<MapboxMap['addLayer']>[0];
 type FitBounds = Parameters<MapboxMap['fitBounds']>[0];
+type FlyToOptions = Parameters<MapboxMap['flyTo']>[0];
+type EventData = Parameters<MapboxMap['flyTo']>[1];
+
+interface FakeCamera {
+    center: { lng: number; lat: number };
+    zoom: number;
+}
 
 // The source a layer uses. Mapbox registers an inline source under the id of its layer.
 function getSourceId(layer: LayerSpecification) {
@@ -35,6 +42,9 @@ interface FakeMapboxMap {
     map: MapboxMap;
     calls: string[];
     fitBoundsCalls: FitBounds[];
+    flyToCalls: { options: FlyToOptions; eventData: EventData }[];
+    // Where the map is, as if a move has ended there.
+    setCamera: (camera: FakeCamera) => void;
     canvas: { style: { cursor: string } };
     getLayerSpecification: (id: string) => LayerSpecification | undefined;
     getVisibility: (id: string) => string | undefined;
@@ -52,6 +62,9 @@ function createFakeMapboxMap(): FakeMapboxMap {
     const canvas = { style: { cursor: '' } };
     const calls: string[] = [];
     const fitBoundsCalls: FitBounds[] = [];
+    const flyToCalls: { options: FlyToOptions; eventData: EventData }[] = [];
+    let camera: FakeCamera = { center: { lng: 0, lat: 0 }, zoom: 0 };
+    let easing = false;
     let renderedFeatures: unknown[] = [];
     let style: object | undefined = {};
 
@@ -167,6 +180,26 @@ function createFakeMapboxMap(): FakeMapboxMap {
             calls.push('fitBounds');
             fitBoundsCalls.push(bounds);
         },
+        // The fake does not animate: the camera stays until a test sets it, and the
+        // move goes on until a test sets the camera or the move is stopped.
+        flyTo(options: FlyToOptions, eventData?: EventData) {
+            calls.push('flyTo');
+            flyToCalls.push({ options, eventData });
+            easing = true;
+        },
+        isEasing() {
+            return easing;
+        },
+        stop() {
+            calls.push('stop');
+            easing = false;
+        },
+        getCenter() {
+            return camera.center;
+        },
+        getZoom() {
+            return camera.zoom;
+        },
         getCanvas() {
             return canvas;
         },
@@ -177,6 +210,11 @@ function createFakeMapboxMap(): FakeMapboxMap {
         map: fakeMap as unknown as MapboxMap,
         calls,
         fitBoundsCalls,
+        flyToCalls,
+        setCamera: (newCamera) => {
+            camera = newCamera;
+            easing = false;
+        },
         canvas,
         getLayerSpecification: (id) => layers.get(id),
         getVisibility: (id) => visibilities.get(id),
