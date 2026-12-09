@@ -11,6 +11,7 @@ import {
 } from '@togglecorp/fujs';
 import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
+import NrwExposureOutput from '#components/domain/NrwExposureOutput';
 import {
     mapUnexposedStyle,
     mapUnselectedStyle,
@@ -186,10 +187,10 @@ function NrwShapeLayer(props: {
     const adminLevelLabel = adminLevelLabels?.[hoveredAdminArea.adminLevel]?.singular;
 
     // An unexposed admin area, on the shown level or beside the drill path, has no exposed
-    // population, unlike an exposed one with an unknown population.
-    const exposedPopulation = isExposed(hoveredAdminArea.placeCode)
-        ? exposedPopulationScale?.exposedPopulationByPlaceCode.get(hoveredAdminArea.placeCode)
-        : 0;
+    // population, unlike an exposed one with an unknown or approximate population.
+    const exposed = isExposed(hoveredAdminArea.placeCode);
+    const exposedPopulation = exposedPopulationScale?.exposedPopulationByPlaceCode
+        .get(hoveredAdminArea.placeCode);
 
     return (
         <NrwMarker
@@ -212,10 +213,11 @@ function NrwShapeLayer(props: {
                 </div>
                 <div className={styles.exposedPopulation}>
                     {strings.nrwShapeLayerExposedPopulationLabel}
-                    <NumberOutput
-                        value={exposedPopulation}
-                        invalidText="--"
-                    />
+                    {exposed ? (
+                        <NrwExposureOutput value={exposedPopulation} />
+                    ) : (
+                        <NumberOutput value={0} />
+                    )}
                 </div>
             </div>
         </NrwMarker>
