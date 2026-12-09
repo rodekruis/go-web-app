@@ -11,15 +11,15 @@ import {
 import NrwExposureOutput from '.';
 
 describe('NrwExposureOutput', () => {
-    test('shows a small exposure as an approximate', () => {
+    test('shows a known exposure', () => {
         // Arrange
-        const value = 0;
+        const value = 100;
 
         // Act
         render(<NrwExposureOutput value={value} />);
 
         // Assert
-        expect(screen.getByText('< 10')).toBeInTheDocument();
+        expect(screen.getByText('100')).toBeInTheDocument();
     });
 
     test('shows an unknown exposure as a placeholder', () => {
