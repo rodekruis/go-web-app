@@ -34,6 +34,7 @@
 
     .close-button {
         color: inherit;
+        margin-inline-end: calc(-1 * var(--go-ui-spacing-xs));
         font-size: 2.5rem;
     }
 
