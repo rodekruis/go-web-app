@@ -1,12 +1,10 @@
 import { faChevronRight } from '@fortawesome/pro-regular-svg-icons';
 import { faLocationCrosshairs } from '@fortawesome/pro-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-    NumberOutput,
-    RawButton,
-} from '@ifrc-go/ui';
+import { RawButton } from '@ifrc-go/ui';
 import { _cs } from '@togglecorp/fujs';
 
+import NrwExposureOutput from '#components/domain/NrwExposureOutput';
 import useHoverChange from '#hooks/useHoverChange';
 import {
     getRampStepCssColor,
@@ -83,10 +81,7 @@ function NrwExposedAdminAreaRow(props: Props) {
             </td>
             <td>
                 <span className={styles.exposedPopulation}>
-                    <NumberOutput
-                        value={exposedPopulation}
-                        invalidText="--"
-                    />
+                    <NrwExposureOutput value={exposedPopulation} />
                     <FontAwesomeIcon
                         className={styles.hoverIcon}
                         icon={selected ? faLocationCrosshairs : faChevronRight}
