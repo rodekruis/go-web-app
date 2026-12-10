@@ -195,6 +195,11 @@ function roundRampCategoryBound(bound: NrwLegendCategory['from']): NrwLegendCate
     return bound === unbounded ? unbounded : roundNrwExposure(bound);
 }
 
+// Bands below 0 can't hold any exposure, so their colour is never used.
+function isPossibleExposureCategory(category: NrwLegendCategory): boolean {
+    return category.to === unbounded || category.to > 0;
+}
+
 export function getExposedPopulationScale(
     event: NrwEvent,
     adminAreas: NrwAdminAreaFeatureCollection,
@@ -213,11 +218,13 @@ export function getExposedPopulationScale(
             isDefined(value) ? getNrwApproximateExposure(value) : undefined,
         ),
         categories: hasExposedPopulation
-            ? getRampCategories(ramp, approximateValues).map((category) => ({
-                ...category,
-                from: roundRampCategoryBound(category.from),
-                to: roundRampCategoryBound(category.to),
-            }))
+            ? getRampCategories(ramp, approximateValues)
+                .map((category) => ({
+                    ...category,
+                    from: roundRampCategoryBound(category.from),
+                    to: roundRampCategoryBound(category.to),
+                }))
+                .filter(isPossibleExposureCategory)
             : undefined,
         exposedPopulationByPlaceCode,
     };
