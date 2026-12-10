@@ -226,6 +226,29 @@ describe('getExposedPopulationScale', () => {
         ]);
     });
 
+    test('leaves out the bands below 0', () => {
+        // Arrange
+        const smallEvent = createEvent([
+            createArea('SS01', 3),
+            createArea('SS02', 5),
+            createArea('SS03', 48),
+        ]);
+
+        // Act
+        const scale = getExposedPopulationScale(
+            smallEvent,
+            createNrwAdminAreas(['SS01', 'SS02', 'SS03']),
+        );
+
+        // Assert
+        expect(scale.categories?.map(({ from, to }) => [from, to])).toEqual([
+            [0, 30],
+            [30, 50],
+            [50, 80],
+            [80, undefined],
+        ]);
+    });
+
     test('has no categories when all exposed areas show less than 10', () => {
         // Arrange
         const smallEvent = createEvent([createArea('SS01', 3), createArea('SS02', 7)]);
