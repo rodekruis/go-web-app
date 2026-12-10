@@ -5,6 +5,10 @@ import {
 
 import { getNrwExposedPopulationByPlaceCode } from '#utils/nrw/events';
 import {
+    getNrwApproximateExposure,
+    roundNrwExposure,
+} from '#utils/nrw/numbers';
+import {
     type NrwAdminAreaFeatureCollection,
     type NrwEvent,
     type NrwLegendCategory,
@@ -177,13 +181,18 @@ export function getRampCategories(
     }));
 }
 
-// The colour scale of the admin areas on the map, ranked by the exposed population
-// of those areas only. Shared by the fill layer, the admin area list and the legend.
+// The colour scale of the admin areas on the map, ranked by the approximate exposed
+// population of those areas only, so areas with the same label share a colour.
+// Shared by the fill layer, the admin area list and the legend.
 export interface NrwExposedPopulationScale {
     getRampStep: (value: number | undefined) => MapRampStep;
-    // Undefined when none of the areas has exposed population, so the map draws a flat fill.
+    // Undefined when all areas show the same "< 10" exposure, so the legend has no bands.
     categories: NrwLegendCategory[] | undefined;
     exposedPopulationByPlaceCode: Map<string, number>;
+}
+
+function roundRampCategoryBound(bound: NrwLegendCategory['from']): NrwLegendCategory['from'] {
+    return bound === unbounded ? unbounded : roundNrwExposure(bound);
 }
 
 export function getExposedPopulationScale(
@@ -191,15 +200,25 @@ export function getExposedPopulationScale(
     adminAreas: NrwAdminAreaFeatureCollection,
 ): NrwExposedPopulationScale {
     const exposedPopulationByPlaceCode = getNrwExposedPopulationByPlaceCode(event);
-    const values = adminAreas.features
+    const approximateValues = adminAreas.features
         .map((feature) => exposedPopulationByPlaceCode.get(feature.properties.placeCode))
-        .filter(isDefined);
+        .filter(isDefined)
+        .map(getNrwApproximateExposure);
     const ramp = alertClassMapRamps[event.alertClass];
+    const getApproximateRampStep = createRampStepGetter(ramp, approximateValues);
 
-    const hasExposedPopulation = values.some((value) => value > 0);
+    const hasExposedPopulation = approximateValues.some((value) => value > 0);
     return {
-        getRampStep: createRampStepGetter(ramp, values),
-        categories: hasExposedPopulation ? getRampCategories(ramp, values) : undefined,
+        getRampStep: (value) => getApproximateRampStep(
+            isDefined(value) ? getNrwApproximateExposure(value) : undefined,
+        ),
+        categories: hasExposedPopulation
+            ? getRampCategories(ramp, approximateValues).map((category) => ({
+                ...category,
+                from: roundRampCategoryBound(category.from),
+                to: roundRampCategoryBound(category.to),
+            }))
+            : undefined,
         exposedPopulationByPlaceCode,
     };
 }

@@ -137,7 +137,13 @@ describe('getExposedPopulationScale', () => {
         // Assert
         expect(scale.getRampStep(1000)).toBe(ramp[3]);
         expect(scale.getRampStep(250)).toBe(ramp[1]);
-        expect(scale.categories).toEqual(getRampCategories(ramp, [1000, 250]));
+        expect(scale.categories?.map(({ from, to }) => [from, to])).toEqual([
+            [undefined, 250],
+            [250, 630],
+            [630, 1000],
+            [1000, 1400],
+            [1400, undefined],
+        ]);
         expect(scale.exposedPopulationByPlaceCode).toEqual(new Map([['SS01', 1000], ['SS02', 250]]));
     });
 
@@ -147,7 +153,13 @@ describe('getExposedPopulationScale', () => {
 
         // Assert
         expect(scale.getRampStep(250)).toBe(ramp[2]);
-        expect(scale.categories).toEqual(getRampCategories(ramp, [250]));
+        expect(scale.categories?.map(({ from, to }) => [from, to])).toEqual([
+            [undefined, 130],
+            [130, 250],
+            [250, 380],
+            [380, 500],
+            [500, undefined],
+        ]);
     });
 
     test('has no categories when none of the areas has exposed population', () => {
@@ -165,5 +177,62 @@ describe('getExposedPopulationScale', () => {
         expect(getExposedPopulationScale(event, createNrwAdminAreas(['SS99']))).toMatchObject({
             categories: undefined,
         });
+    });
+
+    test('gives admin areas with the same approximate exposure the same step', () => {
+        // Arrange
+        const approximateEvent = createEvent([
+            createArea('SS01', 3),
+            createArea('SS02', 7),
+            createArea('SS03', 455),
+            createArea('SS04', 462),
+        ]);
+
+        // Act
+        const scale = getExposedPopulationScale(
+            approximateEvent,
+            createNrwAdminAreas(['SS01', 'SS02', 'SS03', 'SS04']),
+        );
+
+        // Assert
+        expect(scale.getRampStep(3)).toBe(scale.getRampStep(7));
+        expect(scale.getRampStep(455)).toBe(scale.getRampStep(462));
+        expect(scale.getRampStep(3)).not.toBe(scale.getRampStep(462));
+    });
+
+    test('bands the categories by approximate exposure', () => {
+        // Arrange
+        const approximateEvent = createEvent([
+            createArea('SS01', 3),
+            createArea('SS02', 15),
+            createArea('SS03', 462),
+            createArea('SS04', 4321),
+            createArea('SS05', 98765),
+        ]);
+
+        // Act
+        const scale = getExposedPopulationScale(
+            approximateEvent,
+            createNrwAdminAreas(['SS01', 'SS02', 'SS03', 'SS04', 'SS05']),
+        );
+
+        // Assert
+        expect(scale.categories?.map(({ from, to }) => [from, to])).toEqual([
+            [undefined, 10],
+            [10, 460],
+            [460, 4300],
+            [4300, 99000],
+            [99000, undefined],
+        ]);
+    });
+
+    test('has no categories when all exposed areas show less than 10', () => {
+        // Arrange
+        const smallEvent = createEvent([createArea('SS01', 3), createArea('SS02', 7)]);
+
+        // Act & Assert
+        expect(
+            getExposedPopulationScale(smallEvent, createNrwAdminAreas(['SS01', 'SS02'])),
+        ).toMatchObject({ categories: undefined });
     });
 });
