@@ -4,7 +4,10 @@ import {
     test,
 } from 'vitest';
 
-import formatNrwApproximateExposure from './numbers';
+import formatNrwApproximateExposure, {
+    getNrwApproximateExposure,
+    roundNrwExposure,
+} from './numbers';
 
 describe('formatNrwApproximateExposure', () => {
     test.each([
@@ -33,6 +36,39 @@ describe('formatNrwApproximateExposure', () => {
 
         // Act
         const result = formatNrwApproximateExposure(value, language);
+
+        // Assert
+        expect(result).toBe(expected);
+    });
+});
+
+describe('roundNrwExposure', () => {
+    test.each([
+        [5, 5],
+        [56, 60],
+        [100, 100],
+        [462, 460],
+        [1234567, 1200000],
+    ])('rounds %d to %d', (value, expected) => {
+        // Act
+        const result = roundNrwExposure(value);
+
+        // Assert
+        expect(result).toBe(expected);
+    });
+});
+
+describe('getNrwApproximateExposure', () => {
+    test.each([
+        [0, 0],
+        [10, 0],
+        [11, 10],
+        [19, 10],
+        [20, 20],
+        [462, 460],
+    ])('approximates %d as %d', (value, expected) => {
+        // Act
+        const result = getNrwApproximateExposure(value);
 
         // Assert
         expect(result).toBe(expected);
