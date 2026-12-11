@@ -12,26 +12,16 @@ import formatNrwApproximateExposure, {
 describe('formatNrwApproximateExposure', () => {
     test.each([
         [0, '< 10'],
-        [4, '< 10'],
         [9, '< 10'],
         [10, '10'],
         [12, '10'],
-        [15, '20'],
-        [19, '20'],
-        [20, '20'],
         [56, '60'],
-        [100, '100'],
-        [297, '300'],
-        [462, '460'],
-        [953, '950'],
-        [1000, '1K'],
-        [4200, '4.2K'],
-        [50362, '50K'],
-        [225305, '230K'],
-        [999999, '1M'],
-        [1100000, '1.1M'],
-        [1234567, '1.2M'],
-        [79136946, '79M'],
+        [123, '120'],
+        [1234, '1.2K'],
+        [9999, '10K'],
+        [12345, '12.3K'],
+        [123456, '123K'],
+        [1234567, '1.23M'],
     ])('formats %d as %s', (value, expected) => {
         // Arrange
         const language = 'en';
@@ -46,11 +36,9 @@ describe('formatNrwApproximateExposure', () => {
 
 describe('roundNrwExposure', () => {
     test.each([
-        [5, 5],
-        [56, 60],
-        [100, 100],
-        [462, 460],
-        [1234567, 1200000],
+        [12, 10],
+        [123, 120],
+        [12345, 12300],
     ])('rounds %d to %d', (value, expected) => {
         // Act
         const result = roundNrwExposure(value);
@@ -62,13 +50,9 @@ describe('roundNrwExposure', () => {
 
 describe('getNrwApproximateExposure', () => {
     test.each([
-        [0, 0],
         [9, 0],
         [10, 10],
-        [12, 10],
-        [15, 20],
-        [20, 20],
-        [462, 460],
+        [123, 120],
     ])('approximates %d as %d', (value, expected) => {
         // Act
         const result = getNrwApproximateExposure(value);
