@@ -7,11 +7,9 @@ const invalidText = '--';
 
 interface Props {
     className?: string;
-    // Leave undefined for an unknown exposure
     value: number | undefined;
 }
 
-// The exposure of an exposed admin area, as an approximate.
 function NrwExposureOutput(props: Props) {
     const { className, value } = props;
 

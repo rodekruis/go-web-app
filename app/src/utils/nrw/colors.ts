@@ -181,12 +181,11 @@ export function getRampCategories(
     }));
 }
 
-// The colour scale of the admin areas on the map, ranked by the approximate exposed
-// population of those areas only, so areas with the same label share a colour.
-// Shared by the fill layer, the admin area list and the legend.
+// The colour scale of the admin areas on the map, ranked by the approximate exposed population
+// of those areas only. Shared by the fill layer, the admin area list and the legend.
 export interface NrwExposedPopulationScale {
     getRampStep: (value: number | undefined) => MapRampStep;
-    // Undefined when all areas show the same "< 10" exposure, so the legend has no bands.
+    // Undefined when all areas show "< 10", so the legend has no bands.
     categories: NrwLegendCategory[] | undefined;
     exposedPopulationByPlaceCode: Map<string, number>;
 }
@@ -195,7 +194,6 @@ function roundRampCategoryBound(bound: NrwLegendCategory['from']): NrwLegendCate
     return bound === unbounded ? unbounded : roundNrwExposure(bound);
 }
 
-// Bands below 0 can't hold any exposure, so their colour is never used.
 function isPossibleExposureCategory(category: NrwLegendCategory): boolean {
     return category.to === unbounded || category.to > 0;
 }

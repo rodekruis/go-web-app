@@ -187,7 +187,7 @@ function NrwShapeLayer(props: {
     const adminLevelLabel = adminLevelLabels?.[hoveredAdminArea.adminLevel]?.singular;
 
     // An unexposed admin area, on the shown level or beside the drill path, has no exposed
-    // population, unlike an exposed one with an unknown or approximate population.
+    // population, unlike an exposed one with an unknown population.
     const exposed = isExposed(hoveredAdminArea.placeCode);
     const exposedPopulation = exposedPopulationScale?.exposedPopulationByPlaceCode
         .get(hoveredAdminArea.placeCode);

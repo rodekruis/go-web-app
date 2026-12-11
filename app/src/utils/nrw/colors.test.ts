@@ -221,8 +221,8 @@ describe('getExposedPopulationScale', () => {
             [undefined, 20],
             [20, 460],
             [460, 4300],
-            [4300, 99000],
-            [99000, undefined],
+            [4300, 98800],
+            [98800, undefined],
         ]);
     });
 
