@@ -218,8 +218,8 @@ describe('getExposedPopulationScale', () => {
 
         // Assert
         expect(scale.categories?.map(({ from, to }) => [from, to])).toEqual([
-            [undefined, 10],
-            [10, 460],
+            [undefined, 20],
+            [20, 460],
             [460, 4300],
             [4300, 99000],
             [99000, undefined],

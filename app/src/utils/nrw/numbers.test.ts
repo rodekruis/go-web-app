@@ -13,9 +13,11 @@ describe('formatNrwApproximateExposure', () => {
     test.each([
         [0, '< 10'],
         [4, '< 10'],
-        [10, '< 10'],
-        [11, '< 20'],
-        [19, '< 20'],
+        [9, '< 10'],
+        [10, '10'],
+        [12, '10'],
+        [15, '20'],
+        [19, '20'],
         [20, '20'],
         [56, '60'],
         [100, '100'],
@@ -61,9 +63,10 @@ describe('roundNrwExposure', () => {
 describe('getNrwApproximateExposure', () => {
     test.each([
         [0, 0],
-        [10, 0],
-        [11, 10],
-        [19, 10],
+        [9, 0],
+        [10, 10],
+        [12, 10],
+        [15, 20],
         [20, 20],
         [462, 460],
     ])('approximates %d as %d', (value, expected) => {
