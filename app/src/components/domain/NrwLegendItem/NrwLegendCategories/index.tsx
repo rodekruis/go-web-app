@@ -15,7 +15,7 @@ import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 function formatBound(value: number): string {
-    return formatNumber(value, { compact: true, maximumFractionDigits: 1 })
+    return formatNumber(value, { compact: true, maximumFractionDigits: 2 })
         ?? String(value);
 }
 

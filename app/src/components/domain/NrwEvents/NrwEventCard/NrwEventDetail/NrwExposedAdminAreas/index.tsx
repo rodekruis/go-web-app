@@ -18,6 +18,7 @@ import {
     sum,
 } from '@togglecorp/fujs';
 
+import NrwExposureOutput from '#components/domain/NrwExposureOutput';
 import { type NrwExposedPopulationScale } from '#utils/nrw/colors';
 import NrwAdminAreasContext from '#views/CountryProfileNationalRiskWatch/NrwAdminAreasProvider/NrwAdminAreasContext';
 import { type NrwAdminAreaFeatureCollection } from '#views/CountryProfileNationalRiskWatch/types';
@@ -138,10 +139,9 @@ function NrwExposedAdminAreas(props: Props) {
                 </div>
                 <div>
                     {strings.nrwExposedAdminAreasTotalPopulation}
-                    <NumberOutput
+                    <NrwExposureOutput
                         className={styles.exposedAdminAreaTotalValue}
                         value={totalExposedPopulation}
-                        invalidText="--"
                     />
                 </div>
             </div>
