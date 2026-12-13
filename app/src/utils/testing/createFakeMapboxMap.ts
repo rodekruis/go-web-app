@@ -42,6 +42,7 @@ interface FakeMapboxMap {
     map: MapboxMap;
     calls: string[];
     fitBoundsCalls: FitBounds[];
+    fitBoundsEventData: EventData[];
     flyToCalls: { options: FlyToOptions; eventData: EventData }[];
     // Where the map is, as if a move has ended there.
     setCamera: (camera: FakeCamera) => void;
@@ -62,6 +63,7 @@ function createFakeMapboxMap(): FakeMapboxMap {
     const canvas = { style: { cursor: '' } };
     const calls: string[] = [];
     const fitBoundsCalls: FitBounds[] = [];
+    const fitBoundsEventData: EventData[] = [];
     const flyToCalls: { options: FlyToOptions; eventData: EventData }[] = [];
     let camera: FakeCamera = { center: { lng: 0, lat: 0 }, zoom: 0 };
     let easing = false;
@@ -176,9 +178,10 @@ function createFakeMapboxMap(): FakeMapboxMap {
         queryRenderedFeatures() {
             return renderedFeatures;
         },
-        fitBounds(bounds: FitBounds) {
+        fitBounds(bounds: FitBounds, _options?: unknown, eventData?: EventData) {
             calls.push('fitBounds');
             fitBoundsCalls.push(bounds);
+            fitBoundsEventData.push(eventData);
         },
         // The fake does not animate: the camera stays until a test sets it, and the
         // move goes on until a test sets the camera or the move is stopped.
@@ -210,6 +213,7 @@ function createFakeMapboxMap(): FakeMapboxMap {
         map: fakeMap as unknown as MapboxMap,
         calls,
         fitBoundsCalls,
+        fitBoundsEventData,
         flyToCalls,
         setCamera: (newCamera) => {
             camera = newCamera;

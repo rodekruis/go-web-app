@@ -35,6 +35,10 @@ import {
 
 import captureNrwMap from '../captureNrwMapScreenCapture';
 import NrwMapContext from '../NrwMapContext';
+import {
+    isReplacedNrwMapMove,
+    startNrwMapMove,
+} from '../nrwMapMoves';
 import useNrwMapFollowView, { isFollowMapViewMove } from '../useNrwMapFollowView';
 
 import i18n from './i18n.json';
@@ -148,7 +152,7 @@ function NrwMapContainer(props: {
         updateZoomLimits();
 
         map.on('moveend', (event) => {
-            if (isFollowMapViewMove(event)) {
+            if (isFollowMapViewMove(event) || isReplacedNrwMapMove(map, event)) {
                 return;
             }
             onMapViewChangeRef.current(
@@ -176,7 +180,7 @@ function NrwMapContainer(props: {
             return;
         }
 
-        mapboxMap.fitBounds(fitBounds, { padding: paddingPixels });
+        mapboxMap.fitBounds(fitBounds, { padding: paddingPixels }, startNrwMapMove(mapboxMap));
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mapboxMap, southWest?.lng, southWest?.lat, northEast?.lng, northEast?.lat]);
 

@@ -4,6 +4,8 @@ import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
 import { type MapView } from '#views/CountryProfileNationalRiskWatch/types';
 
+import { startNrwMapMove } from './nrwMapMoves';
+
 // Wider than the rounding of the map view that the map writes.
 const zoomTolerance = 0.01;
 const coordinateTolerance = 0.00001;
@@ -44,7 +46,7 @@ function useNrwMapFollowView(map: MapboxMap | undefined, mapView: MapView) {
         }
 
         // The same animation as fitting the map, which Mapbox skips for reduced motion.
-        map.flyTo({ center, zoom }, followMapViewEventData);
+        map.flyTo({ center, zoom }, { ...followMapViewEventData, ...startNrwMapMove(map) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, followCenterAndZoom, center.lng, center.lat, zoom]);
 }
