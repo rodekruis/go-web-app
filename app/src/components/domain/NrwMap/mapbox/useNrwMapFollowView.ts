@@ -46,7 +46,8 @@ function useNrwMapFollowView(map: MapboxMap | undefined, mapView: MapView) {
         }
 
         // The same animation as fitting the map, which Mapbox skips for reduced motion.
-        map.flyTo({ center, zoom }, { ...followMapViewEventData, ...startNrwMapMove(map) });
+        startNrwMapMove(map);
+        map.flyTo({ center, zoom }, followMapViewEventData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [map, followCenterAndZoom, center.lng, center.lat, zoom]);
 }

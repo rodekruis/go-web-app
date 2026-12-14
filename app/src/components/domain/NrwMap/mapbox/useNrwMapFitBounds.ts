@@ -33,7 +33,8 @@ function useNrwMapFitBounds(bounds: LongitudeLatitudeBounds | undefined) {
                 return;
             }
 
-            map.fitBounds(bounds, { padding: defaultPaddingPixels }, startNrwMapMove(map));
+            startNrwMapMove(map);
+            map.fitBounds(bounds, { padding: defaultPaddingPixels });
         },
         [map, bounds],
     );
