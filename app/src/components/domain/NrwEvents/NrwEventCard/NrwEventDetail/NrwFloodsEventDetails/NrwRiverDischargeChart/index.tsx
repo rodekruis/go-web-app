@@ -70,7 +70,11 @@ function NrwRiverDischargeChart(props: Props) {
         alertClass,
         startAt,
     } = props;
-    const { alertDetails, returnPeriodThresholds } = floodsDetails;
+    const {
+        alertDetails,
+        returnPeriodThresholds,
+        averageDischarge,
+    } = floodsDetails;
     const { timeSeries, peakValue, probabilityOfExceedance } = alertDetails;
 
     const strings = useTranslation(i18n);
@@ -81,13 +85,17 @@ function NrwRiverDischargeChart(props: Props) {
     }
 
     const thresholdValues = returnPeriodThresholds.map(({ thresholdValue }) => thresholdValue);
+    // An average of 0 m³/s is a line at 0, so check for null rather than falsy.
+    const referenceValues = isDefined(averageDischarge)
+        ? [...thresholdValues, averageDischarge]
+        : thresholdValues;
     const valueMax = Math.max(
         peakValue,
-        ...thresholdValues,
+        ...referenceValues,
         ...timeSeries.map(({ high }) => high),
     );
     const valueMin = Math.min(
-        ...thresholdValues,
+        ...referenceValues,
         ...timeSeries.map(({ low }) => low),
     );
     const valueRange = valueMax - valueMin || 1;
@@ -98,7 +106,7 @@ function NrwRiverDischargeChart(props: Props) {
     );
     const plotLeft = Math.max(
         dateTitleWidth,
-        ...thresholdValues.map((value) => getNrwAxisLabelWidth(formatNrwDischarge(value))),
+        ...referenceValues.map((value) => getNrwAxisLabelWidth(formatNrwDischarge(value))),
     ) + axisLabelGap;
 
     const lastIndex = Math.max(timeSeries.length - 1, 1);
@@ -117,11 +125,15 @@ function NrwRiverDischargeChart(props: Props) {
     );
 
     // The lines keep their value; only labels too close together are spread apart.
-    const thresholdLabelYs = spreadNrwLabelPositions(
-        returnPeriodThresholds.map(({ thresholdValue }) => getY(thresholdValue)),
+    // The average's label is spread with the threshold labels, as it can sit between or above them.
+    const labelYs = spreadNrwLabelPositions(
+        referenceValues.map((value) => getY(value)),
         thresholdLabelHeight,
         { min: plotTop, max: plotBottom },
     );
+    const averageLabelY = isDefined(averageDischarge)
+        ? labelYs[thresholdValues.length]
+        : undefined;
 
     const medianPoints = timeSeries
         .map(({ median }, index) => `${getX(index)},${getY(median)}`)
@@ -175,6 +187,12 @@ function NrwRiverDischargeChart(props: Props) {
                 )]
                 : [];
         }),
+        ...(isDefined(averageDischarge)
+            ? [resolveToString(
+                strings.nrwRiverDischargeChartAverageDescription,
+                { value: formatNrwDischarge(averageDischarge) },
+            )]
+            : []),
     ].join('. ');
 
     // Tags centre above their marker, but stay within the plot, clear of the axis labels.
@@ -234,9 +252,36 @@ function NrwRiverDischargeChart(props: Props) {
                     >
                         {strings.nrwRiverDischargeChartReturnPeriodAxis}
                     </text>
+                    {isDefined(averageDischarge) && (
+                        <g className={styles.average}>
+                            <line
+                                x1={plotLeft}
+                                y1={getY(averageDischarge)}
+                                x2={plotRight}
+                                y2={getY(averageDischarge)}
+                            />
+                            <text
+                                className={styles.tick}
+                                x={0}
+                                y={averageLabelY ?? getY(averageDischarge)}
+                                dominantBaseline="middle"
+                            >
+                                {formatNrwDischarge(averageDischarge)}
+                            </text>
+                            <text
+                                className={styles.averageLabel}
+                                x={chartWidth}
+                                y={averageLabelY ?? getY(averageDischarge)}
+                                textAnchor="end"
+                                dominantBaseline="middle"
+                            >
+                                {strings.nrwRiverDischargeChartAverage}
+                            </text>
+                        </g>
+                    )}
                     {returnPeriodThresholds.map((threshold, thresholdIndex) => {
                         const y = getY(threshold.thresholdValue);
-                        const labelY = thresholdLabelYs[thresholdIndex] ?? y;
+                        const labelY = labelYs[thresholdIndex] ?? y;
                         const thresholdAlertClass = getNrwThresholdAlertClass(threshold);
 
                         return (

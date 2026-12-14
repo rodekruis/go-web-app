@@ -45,6 +45,7 @@ function createFloodsDetails(
             { returnPeriod: 5, thresholdValue: 1346, severityClass: 'medium' },
             { returnPeriod: 10, thresholdValue: 1481, severityClass: 'high' },
         ],
+        averageDischarge: null,
     };
 }
 
@@ -210,5 +211,45 @@ describe('NrwFloodsEventDetails', () => {
         // Assert
         expect(toggle).toHaveTextContent('Below return period thresholds');
         expect(screen.queryByText(/probability/)).toBeNull();
+    });
+
+    test('shows the average discharge as a labelled reference line', () => {
+        // Arrange
+        const toggle = renderForecast({ ...createFloodsDetails(), averageDischarge: 412.4 });
+
+        // Act
+        fireEvent.click(toggle);
+
+        // Assert
+        expect(screen.getByText('Avg')).toBeInTheDocument();
+        expect(screen.getByText('412')).toBeInTheDocument();
+        expect(screen.getByRole('img', {
+            name: /^River discharge forecast chart\..*\. Average 412 m³\/s$/,
+        })).toBeInTheDocument();
+    });
+
+    test('shows an average discharge of 0 as a line at 0', () => {
+        // Arrange
+        const toggle = renderForecast({ ...createFloodsDetails(), averageDischarge: 0 });
+
+        // Act
+        fireEvent.click(toggle);
+
+        // Assert
+        expect(screen.getByText('Avg')).toBeInTheDocument();
+        expect(screen.getByText('0')).toBeInTheDocument();
+    });
+
+    test('leaves out the average line when the station has no average discharge', () => {
+        // Arrange
+        const toggle = renderForecast(createFloodsDetails());
+
+        // Act
+        fireEvent.click(toggle);
+
+        // Assert
+        expect(screen.queryByText('Avg')).toBeNull();
+        expect(screen.getByRole('img', { name: /^River discharge forecast chart/ }))
+            .not.toHaveAccessibleName(/Average/);
     });
 });
