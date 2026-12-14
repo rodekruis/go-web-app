@@ -14,10 +14,6 @@ import {
     type LongitudeLatitudeBounds,
 } from '#views/CountryProfileNationalRiskWatch/types';
 
-import {
-    isReplacedNrwMapMove,
-    trackNrwMapMoveStart,
-} from './nrwMapMoves';
 import useNrwMapFitBounds from './useNrwMapFitBounds';
 
 function createBounds(west: number, south: number, east: number, north: number) {
@@ -61,11 +57,7 @@ function setup(preserveMapView: boolean) {
         return fake.calls.filter((call) => call === 'fitBounds').length;
     }
 
-    return {
-        map: fake.map,
-        rerenderBounds,
-        fitCount,
-    };
+    return { rerenderBounds, fitCount };
 }
 
 describe('useNrwMapFitBounds', () => {
@@ -117,17 +109,5 @@ describe('useNrwMapFitBounds', () => {
 
         // Assert
         expect(fitCount()).toBe(1);
-    });
-
-    test('a fit that a later fit interrupts is a replaced move, so its halfway map view is not written', () => {
-        // Arrange
-        const { map, rerenderBounds } = setup(false);
-        trackNrwMapMoveStart(map);
-
-        // Act
-        rerenderBounds(payamBounds);
-
-        // Assert
-        expect(isReplacedNrwMapMove(map)).toBe(true);
     });
 });

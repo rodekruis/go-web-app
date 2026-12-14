@@ -8,7 +8,6 @@ import { isNotDefined } from '@togglecorp/fujs';
 import { type LongitudeLatitudeBounds } from '#views/CountryProfileNationalRiskWatch/types';
 
 import NrwMapContext from './NrwMapContext';
-import { startNrwMapMove } from './nrwMapMoves';
 
 const defaultPaddingPixels = 20;
 
@@ -33,7 +32,6 @@ function useNrwMapFitBounds(bounds: LongitudeLatitudeBounds | undefined) {
                 return;
             }
 
-            startNrwMapMove(map);
             map.fitBounds(bounds, { padding: defaultPaddingPixels });
         },
         [map, bounds],

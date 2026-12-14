@@ -1,7 +1,6 @@
 import 'mapbox-gl-v3/dist/mapbox-gl.css';
 
 import {
-    useCallback,
     useEffect,
     useMemo,
     useRef,
@@ -35,13 +34,9 @@ import {
 } from '#views/CountryProfileNationalRiskWatch/types';
 
 import captureNrwMap from '../captureNrwMapScreenCapture';
+import listenToSettledNrwMapView from '../listenToSettledNrwMapView';
 import NrwMapContext from '../NrwMapContext';
-import {
-    isReplacedNrwMapMove,
-    startNrwMapMove,
-    trackNrwMapMoveStart,
-} from '../nrwMapMoves';
-import useNrwMapFollowView, { isFollowMapViewMove } from '../useNrwMapFollowView';
+import useNrwMapFollowView from '../useNrwMapFollowView';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
@@ -153,11 +148,7 @@ function NrwMapContainer(props: {
         map.on('zoom', updateZoomLimits);
         updateZoomLimits();
 
-        map.on('movestart', () => trackNrwMapMoveStart(map));
-        map.on('moveend', (event) => {
-            if (isFollowMapViewMove(event) || isReplacedNrwMapMove(map)) {
-                return;
-            }
+        listenToSettledNrwMapView(map, () => {
             onMapViewChangeRef.current(
                 map.getZoom() as Zoom,
                 map.getCenter().lat as Latitude,
@@ -183,28 +174,11 @@ function NrwMapContainer(props: {
             return;
         }
 
-        startNrwMapMove(mapboxMap);
         mapboxMap.fitBounds(fitBounds, { padding: paddingPixels });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mapboxMap, southWest?.lng, southWest?.lat, northEast?.lng, northEast?.lat]);
 
     useNrwMapFollowView(mapboxMap, mapView);
-
-    const handleZoomIn = useCallback(() => {
-        if (isNotDefined(mapboxMap)) {
-            return;
-        }
-        startNrwMapMove(mapboxMap);
-        mapboxMap.zoomIn();
-    }, [mapboxMap]);
-
-    const handleZoomOut = useCallback(() => {
-        if (isNotDefined(mapboxMap)) {
-            return;
-        }
-        startNrwMapMove(mapboxMap);
-        mapboxMap.zoomOut();
-    }, [mapboxMap]);
 
     const mapContext = useMemo(
         () => ({ map: mapLoadComplete ? mapboxMap : undefined, preserveMapView }),
@@ -249,7 +223,7 @@ function NrwMapContainer(props: {
                             className={styles.zoomButton}
                             aria-label={strings.nrwMapContainerZoomInLabel}
                             disabled={zoomLimits.atMax}
-                            onClick={handleZoomIn}
+                            onClick={() => mapboxMap?.zoomIn()}
                         >
                             <FontAwesomeIcon icon={faPlus} />
                         </button>
@@ -258,7 +232,7 @@ function NrwMapContainer(props: {
                             className={styles.zoomButton}
                             aria-label={strings.nrwMapContainerZoomOutLabel}
                             disabled={zoomLimits.atMin}
-                            onClick={handleZoomOut}
+                            onClick={() => mapboxMap?.zoomOut()}
                         >
                             <FontAwesomeIcon icon={faMinus} />
                         </button>
