@@ -58,7 +58,7 @@ describe('useNrwMapFollowView', () => {
         expect(isFollowMapViewMove(fake.flyToCalls[0]?.eventData ?? {})).toBe(true);
     });
 
-    test('does not move the map to the map view it wrote itself, rounded', () => {
+    test('does not move the map that is at the map view of the history entry, rounded', () => {
         // Arrange: the map moved to the event, and ended a bit beside the rounded view it wrote.
         const { fake, rerenderMapView } = setup(overviewView);
         fake.setCamera({ center: { lng: 34.77301249, lat: -16.04204949 }, zoom: 9.334 });
@@ -84,6 +84,20 @@ describe('useNrwMapFollowView', () => {
         expect(fake.calls).toContain('stop');
         expect(fake.map.isEasing()).toBe(false);
         expect(fake.flyToCalls).toHaveLength(1);
+    });
+
+    test('does not move or stop the map for the map view that the map wrote to the url itself', () => {
+        // Arrange: a move is in progress when the view of an earlier move reaches the url.
+        const { fake, rerenderMapView } = setup(eventView);
+        rerenderMapView(overviewView);
+        fake.calls.length = 0;
+
+        // Act
+        rerenderMapView({ ...eventView, followCenterAndZoom: false });
+
+        // Assert
+        expect(fake.calls).toEqual([]);
+        expect(fake.map.isEasing()).toBe(true);
     });
 
     test('does not move the map to a map view that is not from the url', () => {
