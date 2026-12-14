@@ -6,6 +6,8 @@
         "nrwRiverDischargeChartUnit": "m³/s",
         "nrwRiverDischargeChartReturnPeriodAxis": "Return period",
         "nrwRiverDischargeChartReturnPeriod": "{returnPeriod} yr",
+        "nrwRiverDischargeChartAverage": "Avg",
+        "nrwRiverDischargeChartAverageDescription": "Average {value} m³/s",
         "nrwRiverDischargeChartDateAxis": "Date",
         "nrwRiverDischargeChartStartTag": "Start",
         "nrwRiverDischargeChartLowThresholdTag": "Low threshold",

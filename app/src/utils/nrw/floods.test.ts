@@ -56,6 +56,7 @@ function createFloodsDetails(
         stationName: 'Tendaho',
         alertDetails: { ...createAlertDetails([peakValue], ''), peakValue },
         returnPeriodThresholds,
+        averageDischarge: null,
     };
 }
 
