@@ -16,11 +16,9 @@ import {
     Image,
     TextOutput,
 } from '@ifrc-go/ui/printable';
+import { DEFAULT_PRINT_DATE_FORMAT } from '@ifrc-go/ui/utils';
 import {
-    DEFAULT_PRINT_DATE_FORMAT,
-    sumSafe,
-} from '@ifrc-go/ui/utils';
-import {
+    _cs,
     isDefined,
     isFalsyString,
     isNotDefined,
@@ -36,6 +34,7 @@ import Link from '#components/printable/Link';
 import SelectOutput from '#components/SelectOutput';
 import usePrimarySector, { type PrimarySector } from '#hooks/domain/usePrimarySector';
 import useUrlSearchState from '#hooks/useUrlSearchState';
+import { joinStrings } from '#utils/common';
 import {
     DISASTER_CATEGORY_ORANGE,
     DISASTER_CATEGORY_RED,
@@ -232,19 +231,12 @@ export function Component() {
 
         return mapToList(
             typeGroupedActions,
-            (list, key) => {
-                const numActivities = sumSafe(
-                    list.map(({ activities }) => activities.length),
-                );
-
-                return {
-                    key,
-                    title: list[0]?.proposed_type_display,
-                    numActivities,
-                    actions: list,
-                    icon: proposedActivityIconMap[key],
-                };
-            },
+            (list, key) => ({
+                key,
+                title: list[0]?.proposed_type_display,
+                actions: list,
+                icon: proposedActivityIconMap[key],
+            }),
         );
     }, [drefResponse]);
 
@@ -299,7 +291,7 @@ export function Component() {
         event_map_file,
         event_scope,
         girls,
-        glide_code,
+        glide_codes,
         government_requested_assistance,
         has_anti_fraud_corruption_policy,
         has_anti_sexual_harassment_policy,
@@ -792,7 +784,7 @@ export function Component() {
                         <TextOutput
                             className={styles.metaItem}
                             label={strings.glideNumberLabel}
-                            value={glide_code}
+                            value={joinStrings(glide_codes ?? [])}
                             strongValue
                         />
                         <TextOutput
@@ -1594,27 +1586,33 @@ export function Component() {
                     <div className={styles.actionTitleLabel}>
                         {strings.priorityActionsBudget}
                     </div>
+                    {/* NOTE: cells don't span rows as Chrome doesn't grow spanning */}
+                    {/* items when a row is pushed to the next page while printing */}
                     {groupedProposedActions.map((proposedAction) => (
                         <Fragment key={proposedAction.key}>
-                            <div
-                                className={styles.proposedAction}
-                                style={{
-                                    gridRow: `span ${proposedAction.numActivities}`,
-                                }}
-                            >
-                                <img
-                                    className={styles.icon}
-                                    src={proposedAction.icon}
-                                    alt=""
-                                />
-                                <div className={styles.title}>
-                                    {proposedAction.title}
-                                </div>
-                            </div>
-                            {proposedAction.actions.map((action) => (
+                            {proposedAction.actions.map((action, actionIndex) => (
                                 <Fragment key={action.id}>
                                     {action.activities.map((activity, i) => (
                                         <Fragment key={activity.id}>
+                                            {actionIndex === 0 && i === 0 ? (
+                                                <div className={styles.proposedAction}>
+                                                    <img
+                                                        className={styles.icon}
+                                                        src={proposedAction.icon}
+                                                        alt=""
+                                                    />
+                                                    <div className={styles.title}>
+                                                        {proposedAction.title}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div
+                                                    className={_cs(
+                                                        styles.proposedAction,
+                                                        styles.continued,
+                                                    )}
+                                                />
+                                            )}
                                             <SelectOutput
                                                 className={styles.sector}
                                                 options={primarySectorOptions}
@@ -1626,16 +1624,20 @@ export function Component() {
                                             <div className={styles.activity}>
                                                 {activity.activity}
                                             </div>
-                                            {i === 0 && (
-                                                <div
-                                                    className={styles.budget}
-                                                    style={{ gridRow: `span ${action.activities.length}` }}
-                                                >
+                                            {i === 0 ? (
+                                                <div className={styles.budget}>
                                                     <NumberOutput
                                                         value={action.total_budget}
                                                         prefix={strings.chfPrefix}
                                                     />
                                                 </div>
+                                            ) : (
+                                                <div
+                                                    className={_cs(
+                                                        styles.budget,
+                                                        styles.continued,
+                                                    )}
+                                                />
                                             )}
                                         </Fragment>
                                     ))}

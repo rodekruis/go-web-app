@@ -21,7 +21,6 @@ import {
     createExpandColumn,
     createExpansionIndicatorColumn,
     createStringColumn,
-    numericIdSelector,
 } from '@ifrc-go/ui/utils';
 import {
     _cs,
@@ -43,8 +42,8 @@ import {
     type TypeOfDrefEnum,
 } from '#utils/constants';
 import {
-    createAppealCodeColumn,
     createCountryColumn,
+    createLinkColumn,
     createTitleColumn,
 } from '#utils/domain/tableHelpers';
 import { useRequest } from '#utils/restRequest';
@@ -56,6 +55,12 @@ import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 const NUM_ITEMS_PER_PAGE = 10;
+
+// NOTE: DREFs, operational updates and final reports have their own ids,
+// which can repeat across the three
+function getStageKey(stage: { id: number, application_type: string }) {
+    return `${stage.application_type}-${stage.id}`;
+}
 
 interface Props {
     className?: string;
@@ -139,7 +144,7 @@ function ActiveDrefTable(props: Props) {
     );
 
     type DrefItem = NonNullable<NonNullable<typeof activeDrefResponse>['results']>[number];
-    type Key = DrefItem['id'];
+    type Key = string;
 
     const getLatestStageOfDref = useCallback(
         (dref: DrefItem) => {
@@ -154,9 +159,11 @@ function ActiveDrefTable(props: Props) {
                 return final_report_details;
             }
 
-            if (has_ops_update) {
-                const opsUpdateList = operational_update_details;
-                return opsUpdateList[0]!;
+            // NOTE: server drops operational_update_details for users without
+            // region admin access, even when has_ops_update is true
+            const latestOpsUpdate = operational_update_details?.[0];
+            if (has_ops_update && isDefined(latestOpsUpdate)) {
+                return latestOpsUpdate;
             }
 
             return dref;
@@ -174,10 +181,7 @@ function ActiveDrefTable(props: Props) {
     const latestDrefToOriginalMap = useMemo(
         () => listToMap(
             activeDrefResponse?.results ?? [],
-            (dref) => {
-                const val = getLatestStageOfDref(dref);
-                return val.id;
-            },
+            (dref) => getStageKey(getLatestStageOfDref(dref)),
         ),
         [activeDrefResponse, getLatestStageOfDref],
     );
@@ -186,7 +190,11 @@ function ActiveDrefTable(props: Props) {
     const handleExpandClick = useCallback(
         (row: LatestDref) => {
             setExpandedRow(
-                (prevValue) => (prevValue?.id === row.id ? undefined : row),
+                (prevValue) => (
+                    isDefined(prevValue) && getStageKey(prevValue) === getStageKey(row)
+                        ? undefined
+                        : row
+                ),
             );
         },
         [],
@@ -246,10 +254,23 @@ function ActiveDrefTable(props: Props) {
                 strings.activeDrefTableCreatedHeading,
                 (item) => item.created_at,
             ),
-            createAppealCodeColumn<LatestDref, Key>(
+            // event lives on the original dref (not the stage objects), so
+            // resolve it via latestDrefToOriginalMap; drafts have none
+            createLinkColumn<LatestDref, Key>(
                 'appeal_code',
                 strings.activeDrefTableAppealCodeHeading,
                 (item) => item.appeal_code,
+                (item) => {
+                    const eventId = latestDrefToOriginalMap[getStageKey(item)]?.event;
+                    return {
+                        to: isDefined(eventId) ? 'emergenciesLayout' : undefined,
+                        urlParams: isDefined(eventId)
+                            ? { emergencyId: eventId }
+                            : undefined,
+                        withEllipsizedContent: true,
+                    };
+                },
+                { columnClassName: styles.appealCode },
             ),
             createTitleColumn<LatestDref, Key>(
                 'title',
@@ -307,8 +328,9 @@ function ActiveDrefTable(props: Props) {
                 'actions',
                 '',
                 DrefTableActions,
-                (id, item) => {
-                    const originalDref = latestDrefToOriginalMap[id];
+                (key, item) => {
+                    const { id } = item;
+                    const originalDref = latestDrefToOriginalMap[key];
                     // FIXME: fix typing in server (medium priority)
                     // the application_type should be an enum
                     const applicationType = item.application_type as 'DREF' | 'OPS_UPDATE' | 'FINAL_REPORT';
@@ -320,6 +342,8 @@ function ActiveDrefTable(props: Props) {
                             drefType,
                             status: item.status,
                             applicationType,
+                            // NOTE: Sub-rows only, never final reports
+                            isDrefImminentV2: false,
                             canAddOpsUpdate: false,
                             canCreateFinalReport: false,
                             hasPermissionToApprove: false,
@@ -334,6 +358,8 @@ function ActiveDrefTable(props: Props) {
                         country_details,
                         is_dref_imminent_v2,
                         starting_language,
+                        country,
+                        event,
                     } = originalDref;
 
                     const is_published = status === DREF_STATUS_APPROVED;
@@ -357,18 +383,22 @@ function ActiveDrefTable(props: Props) {
                         ? userRegionCoordinatorMap?.[drefRegion] ?? false
                         : false;
 
+                    const countryId = isDefined(country) ? country : undefined;
+
                     return {
                         id,
                         drefId: originalDref.id,
                         drefType,
                         status: item.status,
-                        isDrefImminentV2: is_dref_imminent_v2,
+                        isDrefImminentV2: is_dref_imminent_v2 ?? false,
                         applicationType,
                         canAddOpsUpdate,
                         canCreateFinalReport,
                         hasPermissionToApprove: isRegionCoordinator || userMe?.is_superuser,
                         onPublishSuccess: refetchActiveDref,
                         startingLanguage: starting_language as Language,
+                        countryId,
+                        event,
                     };
                 },
             ),
@@ -398,7 +428,8 @@ function ActiveDrefTable(props: Props) {
                 '',
                 (row) => ({
                     onClick: handleExpandClick,
-                    expanded: row.id === expandedRow?.id,
+                    expanded: isDefined(expandedRow)
+                        && getStageKey(row) === getStageKey(expandedRow),
                     disabled: row.application_type === 'DREF',
                 }),
             ),
@@ -417,11 +448,12 @@ function ActiveDrefTable(props: Props) {
 
     const rowModifier = useCallback(
         ({ row, datum }: RowOptions<LatestDref, Key>) => {
-            if (expandedRow?.id !== datum.id) {
+            const rowKey = getStageKey(datum);
+            if (isNotDefined(expandedRow) || getStageKey(expandedRow) !== rowKey) {
                 return row;
             }
 
-            const originalDref = latestDrefToOriginalMap[datum.id];
+            const originalDref = latestDrefToOriginalMap[rowKey];
 
             if (!originalDref || (!originalDref.has_final_report && !originalDref.has_ops_update)) {
                 return row;
@@ -432,21 +464,21 @@ function ActiveDrefTable(props: Props) {
                 operational_update_details,
             } = originalDref;
 
-            const opsUpdateList = operational_update_details;
+            const opsUpdateList = operational_update_details ?? [];
 
+            // NOTE: the latest stage is the row itself; final_report_details
+            // is null until a final report exists
             const subRows: LatestDref[] = [
                 final_report_details,
                 ...opsUpdateList,
                 originalDref,
-            ].slice(1);
-            // We don't need first element since, it will be
-            // rendered by row
+            ].filter(isDefined).slice(1);
 
             return (
                 <>
                     {row}
                     <TableBodyContent
-                        keySelector={numericIdSelector}
+                        keySelector={getStageKey}
                         data={subRows}
                         columns={detailColumns}
                         cellClassName={styles.subCell}
@@ -482,7 +514,7 @@ function ActiveDrefTable(props: Props) {
                 className={styles.table}
                 data={latestDrefs}
                 columns={columns}
-                keySelector={numericIdSelector}
+                keySelector={getStageKey}
                 pending={activeDrefResponsePending}
                 rowModifier={rowModifier}
                 filtered={filtered}

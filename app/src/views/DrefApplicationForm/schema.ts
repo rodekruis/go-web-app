@@ -20,8 +20,10 @@ import {
     urlCondition,
 } from '@togglecorp/toggle-form';
 
+import { MAX_GLIDE_CODE_LENGTH } from '#utils/constants';
 import {
     dateGreaterThanOrEqualCondition,
+    eachLengthSmallerOrEqualToCondition,
     positiveIntegerCondition,
     positiveNumberCondition,
 } from '#utils/form';
@@ -164,7 +166,7 @@ const schema: DrefFormSchema = {
                 required: true,
                 requiredValidation: requiredStringCondition,
             },
-            field_report: {}, // This value is set from CopyFieldReportSection
+            event: {}, // This value is set from CopyEventSection
             // EVENT DETAILS
             num_affected: { validations: [positiveIntegerCondition] },
             estimated_number_of_affected_male: { validations: [positiveIntegerCondition] },
@@ -742,6 +744,8 @@ const schema: DrefFormSchema = {
 
                         ...conditionalFields,
                         is_surge_personnel_deployed: {},
+                        // FIXME: obsolete field, not rendered in this form — only in
+                        // DrefFinalReportForm. Verify and remove.
                         people_targeted_with_early_actions: {
                             validations: [positiveIntegerCondition],
                         },
@@ -1022,7 +1026,7 @@ const schema: DrefFormSchema = {
             'media_contact_phone_number',
             'end_date',
             'publishing_date',
-            'glide_code',
+            'glide_codes',
             'operation_timeframe',
             'operation_timeframe_imminent',
         ] as const;
@@ -1051,7 +1055,7 @@ const schema: DrefFormSchema = {
                     media_contact_phone_number: { forceValue: nullValue },
                     end_date: { forceValue: nullValue },
                     publishing_date: { forceValue: nullValue },
-                    glide_code: { forceValue: nullValue },
+                    glide_codes: { forceValue: [] },
                     operation_timeframe: { forceValue: nullValue },
                     operation_timeframe_imminent: { forceValue: nullValue },
                 };
@@ -1088,7 +1092,11 @@ const schema: DrefFormSchema = {
                     ...baseSubmissionFields,
                     end_date: {},
                     publishing_date: {},
-                    glide_code: {},
+                    glide_codes: {
+                        validations: [
+                            eachLengthSmallerOrEqualToCondition(MAX_GLIDE_CODE_LENGTH),
+                        ],
+                    },
                     national_society_contact_name: {},
                     national_society_contact_title: {},
                     national_society_contact_email: { validations: [emailCondition] },

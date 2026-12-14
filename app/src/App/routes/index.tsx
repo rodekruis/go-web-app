@@ -12,10 +12,11 @@ import {
     customWrapRoute,
     rootLayout,
 } from './common';
-import countryRoutes from './CountryRoutes';
-import regionRoutes from './RegionRoutes';
+import countryRoutes from './countryRoutes';
+import emergencyRoutes from './emergencyRoutes';
+import regionRoutes from './regionRoutes';
 import SmartNavigate from './SmartNavigate';
-import surgeRoutes from './SurgeRoutes';
+import surgeRoutes from './surgeRoutes';
 
 const fourHundredFour = customWrapRoute({
     parent: rootLayout,
@@ -82,7 +83,10 @@ const recoverAccountConfirm = customWrapRoute({
     wrapperComponent: Auth,
     context: {
         title: 'Recover Account Confirm',
-        visibility: 'is-not-authenticated',
+        // NOTE: recovery can now be started from the account page, so the
+        // emailed link has to work for a logged in user as well; the view
+        // clears the stale session once the password has been changed
+        visibility: 'anything',
     },
 });
 
@@ -128,19 +132,6 @@ const nrwStandaloneIndex = customWrapRoute({
     },
 });
 
-const emergencies = customWrapRoute({
-    parent: rootLayout,
-    path: 'emergencies',
-    component: {
-        render: () => import('#views/Emergencies'),
-        props: {},
-    },
-    wrapperComponent: Auth,
-    context: {
-        title: 'Emergencies',
-        visibility: 'anything',
-    },
-});
 const cookiePolicy = customWrapRoute({
     parent: rootLayout,
     path: 'cookie-policy',
@@ -155,225 +146,46 @@ const cookiePolicy = customWrapRoute({
     },
 });
 
-type DefaultEmergenciesChild = 'details';
-const emergenciesLayout = customWrapRoute({
+type DefaultDrefPillarChild = 'response-pillar';
+const drefLayout = customWrapRoute({
     parent: rootLayout,
-    path: 'emergencies/:emergencyId',
-    forwardPath: 'details' satisfies DefaultEmergenciesChild,
+    path: 'dref',
+    forwardPath: 'response-pillar' satisfies DefaultDrefPillarChild,
     component: {
-        render: () => import('#views/Emergency'),
+        render: () => import('#views/Dref'),
         props: {},
     },
     wrapperComponent: Auth,
     context: {
-        title: 'Emergency',
+        title: 'Disaster Response Emergency Fund (DREF)',
         visibility: 'anything',
     },
 });
 
-const emergencySlug = customWrapRoute({
-    parent: rootLayout,
-    path: 'emergencies/slug/:slug',
+const drefResponsePillar = customWrapRoute({
+    parent: drefLayout,
+    path: 'response-pillar' satisfies DefaultDrefPillarChild,
     component: {
-        render: () => import('#views/EmergencySlug'),
+        render: () => import('#views/DrefResponsePillar'),
         props: {},
     },
     wrapperComponent: Auth,
     context: {
-        title: 'Emergency',
+        title: 'Response Pillar',
         visibility: 'anything',
     },
 });
 
-const emergencyFollow = customWrapRoute({
-    parent: rootLayout,
-    path: 'emergencies/:emergencyId/follow',
+const drefAnticipatoryPillar = customWrapRoute({
+    parent: drefLayout,
+    path: 'anticipatory-pillar',
     component: {
-        render: () => import('#views/EmergencyFollow'),
+        render: () => import('#views/DrefAnticipatoryPillar'),
         props: {},
     },
     wrapperComponent: Auth,
     context: {
-        title: 'Follow Emergency',
-        visibility: 'is-authenticated',
-    },
-});
-
-const emergencyIndex = customWrapRoute({
-    parent: emergenciesLayout,
-    index: true,
-    component: {
-        eagerLoad: true,
-        render: SmartNavigate,
-        props: {
-            to: 'details' satisfies DefaultEmergenciesChild,
-            replace: true,
-            hashToRouteMap: {
-                '#details': 'details',
-                '#reports': 'reports',
-                '#activities': 'activities',
-                '#surge': 'surge',
-            },
-            // TODO: make this typesafe
-            forwardUnmatchedHashTo: 'additional-info',
-        },
-    },
-    context: {
-        title: 'Emergency',
-        visibility: 'anything',
-    },
-});
-
-const emergencyDetails = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'details' satisfies DefaultEmergenciesChild,
-    component: {
-        render: () => import('#views/EmergencyDetails'),
-        props: {},
-    },
-    context: {
-        title: 'Emergency Details',
-        visibility: 'anything',
-    },
-});
-
-const emergencyReportsAndDocuments = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'reports',
-    component: {
-        render: () => import('#views/EmergencyReportAndDocument'),
-        props: {},
-    },
-    context: {
-        title: 'Emergency Reports and Documents',
-        visibility: 'anything',
-    },
-});
-
-const emergencyActivities = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'activities',
-    component: {
-        render: () => import('#views/EmergencyActivities'),
-        props: {},
-    },
-    context: {
-        title: 'Emergency Activities',
-        visibility: 'anything',
-    },
-});
-const emergencySurge = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'surge',
-    component: {
-        render: () => import('#views/EmergencySurge'),
-        props: {},
-    },
-    context: {
-        title: 'Emergency Surge',
-        visibility: 'anything',
-    },
-});
-
-// TODO: remove this route
-const emergencyAdditionalInfoOne = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'additional-info-1',
-    component: {
-        render: () => import('#views/EmergencyAdditionalTab'),
-        props: {
-            infoPageId: 1,
-        },
-    },
-    context: {
-        title: 'Emergency Additional Tab 1',
-        visibility: 'anything',
-    },
-});
-// TODO: remove this route
-const emergencyAdditionalInfoTwo = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'additional-info-2',
-    component: {
-        render: () => import('#views/EmergencyAdditionalTab'),
-        props: {
-            infoPageId: 2,
-        },
-    },
-    context: {
-        title: 'Emergency Additional Tab 2',
-        visibility: 'anything',
-    },
-});
-// TODO: remove this route
-const emergencyAdditionalInfoThree = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'additional-info-3',
-    component: {
-        render: () => import('#views/EmergencyAdditionalTab'),
-        props: {
-            infoPageId: 3,
-        },
-    },
-    context: {
-        title: 'Emergency Additional Tab 3',
-        visibility: 'anything',
-    },
-});
-
-const emergencyAdditionalInfo = customWrapRoute({
-    parent: emergenciesLayout,
-    path: 'additional-info/:tabId?',
-    component: {
-        render: () => import('#views/EmergencyAdditionalTab'),
-        props: {},
-    },
-    context: {
-        title: 'Emergency Additional Info Tab',
-        visibility: 'anything',
-    },
-});
-
-type DefaultDrefDetailChild = 'dref-detail';
-const drefProcessLayout = customWrapRoute({
-    parent: rootLayout,
-    path: 'dref-process',
-    forwardPath: 'dref-detail' satisfies DefaultDrefDetailChild,
-    component: {
-        render: () => import('#views/DrefProcess'),
-        props: {},
-    },
-    wrapperComponent: Auth,
-    context: {
-        title: 'DREF Process',
-        visibility: 'anything',
-    },
-});
-
-const drefDetail = customWrapRoute({
-    parent: drefProcessLayout,
-    path: 'dref-detail' satisfies DefaultDrefDetailChild,
-    component: {
-        render: () => import('#views/DrefDetail'),
-        props: {},
-    },
-    wrapperComponent: Auth,
-    context: {
-        title: 'Response and Imminent DREF',
-        visibility: 'anything',
-    },
-});
-
-const eapDetail = customWrapRoute({
-    parent: drefProcessLayout,
-    path: 'eap-detail',
-    component: {
-        render: () => import('#views/EarlyActionProtocols'),
-        props: {},
-    },
-    wrapperComponent: Auth,
-    context: {
-        title: 'Early Action Protocols',
+        title: 'Anticipatory Pillar',
         visibility: 'anything',
     },
 });
@@ -1470,20 +1282,7 @@ const wrappedRoutes = {
     recoverAccountConfirm,
     resendValidationEmail,
     home,
-    emergencies,
     cookiePolicy,
-    emergencySlug,
-    emergencyFollow,
-    emergenciesLayout,
-    emergencyDetails,
-    emergencyIndex,
-    emergencyReportsAndDocuments,
-    emergencyActivities,
-    emergencySurge,
-    emergencyAdditionalInfoOne,
-    emergencyAdditionalInfoTwo,
-    emergencyAdditionalInfoThree,
-    emergencyAdditionalInfo,
     preparednessLayout,
     preparednessGlobalSummary,
     preparednessGlobalPerformance,
@@ -1549,6 +1348,7 @@ const wrappedRoutes = {
     ...regionRoutes,
     ...countryRoutes,
     ...surgeRoutes,
+    ...emergencyRoutes,
 
     // TODO: Remove me after implementation of DrefFinalReport for imminent
     oldDrefFinalReportForm,
@@ -1556,9 +1356,9 @@ const wrappedRoutes = {
     // Redirects
     preparednessOperationalLearning,
     obsoleteFieldReportDetails,
-    drefDetail,
-    eapDetail,
-    drefProcessLayout,
+    drefLayout,
+    drefResponsePillar,
+    drefAnticipatoryPillar,
     eapRegistrationLayout,
     eapDevelopmentRegistrationForm,
     eapFullExport,

@@ -27,6 +27,7 @@ import {
 
 import useFilterState from '#hooks/useFilterState';
 import { type TypeOfDrefEnum } from '#utils/constants';
+import { createLinkColumn } from '#utils/domain/tableHelpers';
 import { useRequest } from '#utils/restRequest';
 
 import DrefTableActions, { type Props as DrefTableActionsProps } from '../DrefTableActions';
@@ -100,10 +101,21 @@ function CompletedDrefTable(props: Props) {
                 (item) => item.created_at,
                 { columnClassName: styles.date },
             ),
-            createStringColumn<DrefResultItem, Key>(
+            // completed DREFs are always approved, so the event exists
+            createLinkColumn<DrefResultItem, Key>(
                 'appeal_code',
                 strings.completedDrefTableAppealCodeHeading,
                 (item) => item.appeal_code,
+                (item) => {
+                    const eventId = item.dref.event;
+                    return {
+                        to: isDefined(eventId) ? 'emergenciesLayout' : undefined,
+                        urlParams: isDefined(eventId)
+                            ? { emergencyId: eventId }
+                            : undefined,
+                        withEllipsizedContent: true,
+                    };
+                },
                 { columnClassName: styles.appealCode },
             ),
             createStringColumn<DrefResultItem, Key>(
@@ -138,10 +150,12 @@ function CompletedDrefTable(props: Props) {
                     id,
                     drefId: item.dref.id,
                     status: item.status,
-                    drefType: item.drefType,
+                    // NOTE: drefType is only set on the expanded sub-rows
+                    drefType: item.drefType ?? item.dref.type_of_dref,
                     // FIXME: fix typing in server (medium priority)
                     // the application_type should be an enum
                     applicationType: item.application_type as 'DREF' | 'OPS_UPDATE' | 'FINAL_REPORT',
+                    isDrefImminentV2: item.dref.is_dref_imminent_v2 ?? false,
                     canAddOpsUpdate: false,
                     canCreateFinalReport: false,
                 }),
@@ -201,7 +215,7 @@ function CompletedDrefTable(props: Props) {
                     (opsUpdate) => ({
                         ...opsUpdate,
                         dref: datum.dref,
-                        glide_code: datum.glide_code,
+                        glide_codes: datum.glide_codes,
                         date_of_publication: datum.date_of_publication,
                         starting_language: datum.starting_language,
                     }),
@@ -210,7 +224,7 @@ function CompletedDrefTable(props: Props) {
                     ...datum.dref,
                     dref: datum.dref,
                     drefType: datum.dref.type_of_dref,
-                    glide_code: datum.glide_code,
+                    glide_codes: datum.glide_codes,
                     date_of_publication: datum.date_of_publication,
                 },
             ];

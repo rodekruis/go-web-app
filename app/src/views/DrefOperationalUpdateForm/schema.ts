@@ -15,7 +15,10 @@ import {
     urlCondition,
 } from '@togglecorp/toggle-form';
 
+import { MAX_GLIDE_CODE_LENGTH } from '#utils/constants';
 import {
+    dateGreaterThanOrEqualCondition,
+    eachLengthSmallerOrEqualToCondition,
     positiveIntegerCondition,
     positiveNumberCondition,
 } from '#utils/form';
@@ -167,9 +170,9 @@ const schema: OpsUpdateFormSchema = {
             // none
 
             // OPERATION
-            dref_allocated_so_far: {},
+            dref_allocated_so_far: { validations: [positiveIntegerCondition] },
             additional_allocation: { validations: [positiveIntegerCondition] },
-            total_dref_allocation: {},
+            total_dref_allocation: { validations: [positiveIntegerCondition] },
 
             // none
 
@@ -183,7 +186,7 @@ const schema: OpsUpdateFormSchema = {
             ifrc_project_manager_email: { validations: [emailCondition] },
             ifrc_project_manager_title: {},
             ifrc_project_manager_phone_number: {},
-            total_operation_timeframe: {},
+            total_operation_timeframe: { validations: [positiveIntegerCondition] },
             regional_focal_point_name: {},
             regional_focal_point_title: {},
             regional_focal_point_email: { validations: [emailCondition] },
@@ -758,7 +761,7 @@ const schema: OpsUpdateFormSchema = {
             'national_society_integrity_contact_email',
             'national_society_integrity_contact_phone_number',
             'national_society_hotline_phone_number',
-            'glide_code',
+            'glide_codes',
         ] as const;
         type SubmissionDrefTypeRelatedFields = Pick<
             OpsUpdateFormSchemaFields,
@@ -767,7 +770,7 @@ const schema: OpsUpdateFormSchema = {
         formFields = addCondition(
             formFields,
             formValue,
-            ['type_of_dref'],
+            ['type_of_dref', 'reporting_start_date'],
             submissionDrefTypeRelatedFields,
             (val): SubmissionDrefTypeRelatedFields => {
                 const baseSubmissionFields: SubmissionDrefTypeRelatedFields = {
@@ -787,7 +790,7 @@ const schema: OpsUpdateFormSchema = {
                     media_contact_title: { forceValue: nullValue },
                     media_contact_email: { forceValue: nullValue },
                     media_contact_phone_number: { forceValue: nullValue },
-                    glide_code: { forceValue: nullValue },
+                    glide_codes: { forceValue: [] },
                     national_society_integrity_contact_name: {},
                     national_society_integrity_contact_title: {},
                     national_society_integrity_contact_email: { validations: [emailCondition] },
@@ -801,8 +804,20 @@ const schema: OpsUpdateFormSchema = {
                         new_operational_start_date: {},
                         new_operational_end_date: {},
                         reporting_start_date: {},
-                        reporting_end_date: {},
-                        glide_code: {},
+                        // FIXME(frozenhelium): go-api, the server does not
+                        // validate the reporting timeframe date ordering, so
+                        // records saved outside this form can still have an
+                        // end date before the start date
+                        reporting_end_date: {
+                            validations: isDefined(val?.reporting_start_date)
+                                ? [dateGreaterThanOrEqualCondition(val.reporting_start_date)]
+                                : undefined,
+                        },
+                        glide_codes: {
+                            validations: [
+                                eachLengthSmallerOrEqualToCondition(MAX_GLIDE_CODE_LENGTH),
+                            ],
+                        },
                         national_society_contact_name: {},
                         national_society_contact_title: {},
                         national_society_contact_email: { validations: [emailCondition] },

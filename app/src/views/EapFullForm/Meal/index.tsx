@@ -23,8 +23,9 @@ import GoMultiFileInput from '#components/domain/GoMultiFileInput';
 import ExplanatoryNote from '#components/ExplanatoryNote';
 import NonFieldError from '#components/NonFieldError';
 import TabPage from '#components/TabPage';
+import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
-import { charLimits } from '../common';
+import { wordLimits } from '../common';
 import EAPSourceInformationInput, { type SourceInformationFormFields } from '../EAPSourceInformationInput';
 import { type PartialEapFullFormType } from '../schema';
 import SectionQualityCriteria from '../SectionQualityCriteria';
@@ -95,10 +96,33 @@ function Meal(props: Props) {
                                         <li>{strings.mealCriteriaIntroduction13}</li>
                                     </ol>
                                 </Description>
+                                <Description>
+                                    {strings.mealCriteriaComment1}
+                                </Description>
+                                <Description>
+                                    {strings.mealCriteriaComment2}
+                                    <ul>
+                                        <li>{strings.mealCriteriaPdmTheme1}</li>
+                                        <li>{strings.mealCriteriaPdmTheme2}</li>
+                                        <li>{strings.mealCriteriaPdmTheme3}</li>
+                                        <li>{strings.mealCriteriaPdmTheme4}</li>
+                                        <ul>
+                                            <li>{strings.mealCriteriaPdmFollowing1}</li>
+                                            <li>{strings.mealCriteriaPdmFollowing2}</li>
+                                            <li>{strings.mealCriteriaPdmFollowing3}</li>
+                                        </ul>
+                                    </ul>
+                                </Description>
+                                <Description>
+                                    {strings.mealCriteriaComment3}
+                                </Description>
+                                <Description>
+                                    {strings.mealCriteriaComment4}
+                                </Description>
+                                <Description>
+                                    {strings.mealCriteriaComment5}
+                                </Description>
                             </ListView>
-                            <Description>
-                                {strings.mealCriteriaComment1}
-                            </Description>
                         </ListView>
                     )}
                 />
@@ -173,7 +197,7 @@ function Meal(props: Props) {
                             onChange={setFieldValue}
                             disabled={disabled}
                             readOnly={readOnly}
-                            maxLength={charLimits.meal}
+                            maxWords={wordLimits.meal}
                         />
                     </InputSection>
                     <InputSection
@@ -182,7 +206,7 @@ function Meal(props: Props) {
                     >
                         <GoMultiFileInput
                             name="meal_relevant_files"
-                            accept=".pdf, .docx, .pptx, image/*"
+                            accept={EAP_ACCEPTED_FILE_FORMATS}
                             fileIdToUrlMap={fileIdToUrlMap}
                             onChange={setFieldValue}
                             url="/api/v2/eap-file/multiple/"

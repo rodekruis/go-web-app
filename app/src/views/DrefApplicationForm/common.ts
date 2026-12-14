@@ -47,7 +47,7 @@ type TabKeys = 'overview' | 'eventDetail' | 'actions' | 'operation' | 'submissio
 
 export const overviewTabFields: (keyof PartialDref)[] = [
     'national_society',
-    'field_report',
+    'event',
     'type_of_dref',
     'disaster_type',
     'is_man_made_event',
@@ -86,6 +86,7 @@ export const eventDetailTabFields: (keyof PartialDref)[] = [
     'hazard_vulnerabilities_and_risks',
     'scenario_analysis_supporting_document',
     'hazard_date',
+    'hazard_date_and_location',
 ] satisfies (keyof PartialDref)[];
 
 export const actionsTabFields: (keyof PartialDref)[] = [
@@ -142,6 +143,10 @@ export const operationTabFields: (keyof PartialDref)[] = [
     'addressed_humanitarian_impacts',
     'contingency_plans_supporting_document',
     'proposed_action',
+    'sub_total_cost',
+    'indirect_cost',
+    'surge_deployment_cost',
+    'total_cost',
 ] satisfies (keyof PartialDref)[];
 
 export const timeframeAndContactsTabFields: (keyof PartialDref)[] = [
@@ -149,10 +154,11 @@ export const timeframeAndContactsTabFields: (keyof PartialDref)[] = [
     'submission_to_geneva',
     'date_of_approval',
     'operation_timeframe',
+    'operation_timeframe_imminent',
     'end_date',
     'publishing_date',
     'appeal_code',
-    'glide_code',
+    'glide_codes',
     'ifrc_appeal_manager_name',
     'ifrc_appeal_manager_email',
     'ifrc_appeal_manager_phone_number',
@@ -169,6 +175,10 @@ export const timeframeAndContactsTabFields: (keyof PartialDref)[] = [
     'ifrc_emergency_email',
     'ifrc_emergency_phone_number',
     'ifrc_emergency_title',
+    'regional_focal_point_name',
+    'regional_focal_point_email',
+    'regional_focal_point_phone_number',
+    'regional_focal_point_title',
     'media_contact_name',
     'media_contact_email',
     'media_contact_phone_number',

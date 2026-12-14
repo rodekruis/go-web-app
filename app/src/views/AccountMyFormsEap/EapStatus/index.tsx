@@ -32,7 +32,7 @@ import useAlert from '#hooks/useAlert';
 import {
     EAP_STATUS_APPROVED,
     EAP_STATUS_NS_ADDRESSING_COMMENTS,
-    EAP_STATUS_PENDING_PFA,
+    EAP_STATUS_PROJECT_AGREEMENT_SIGNED,
     EAP_STATUS_TECHNICALLY_VALIDATED,
     EAP_STATUS_UNDER_DEVELOPMENT,
     EAP_STATUS_UNDER_REVIEW,
@@ -63,10 +63,10 @@ const validStatusTransition: Record<EapStatus, EapStatus[]> = {
     ],
     [EAP_STATUS_TECHNICALLY_VALIDATED]: [
         EAP_STATUS_NS_ADDRESSING_COMMENTS,
-        EAP_STATUS_PENDING_PFA,
+        EAP_STATUS_APPROVED,
     ],
-    [EAP_STATUS_PENDING_PFA]: [EAP_STATUS_APPROVED],
-    [EAP_STATUS_APPROVED]: [],
+    [EAP_STATUS_APPROVED]: [EAP_STATUS_PROJECT_AGREEMENT_SIGNED],
+    [EAP_STATUS_PROJECT_AGREEMENT_SIGNED]: [],
 };
 
 export interface Props {
@@ -111,6 +111,7 @@ function EapStatus(props: Props) {
     const { eap_eap_status: eapStatusOptions } = useGlobalEnums();
     const [newStatus, setNewStatus] = useState<EapStatus | undefined>();
     const [checklistFile, setChecklistFile] = useState<File | undefined>();
+    const [finalChecklistFile, setFinalChecklistFile] = useState<File | undefined>();
     const [responseFormErrors, setResponseFormErrors] = useState<ResponseObjectError>();
 
     const strings = useTranslation(i18n);
@@ -130,6 +131,8 @@ function EapStatus(props: Props) {
         body: (fields: EapStatusBody) => fields,
         onSuccess: () => {
             setNewStatus(undefined);
+            setChecklistFile(undefined);
+            setFinalChecklistFile(undefined);
             if (onStatusUpdate) {
                 onStatusUpdate();
             }
@@ -164,12 +167,15 @@ function EapStatus(props: Props) {
         () => ({
             status: newStatus,
             review_checklist_file: checklistFile,
+            final_review_checklist_file: finalChecklistFile,
         } as EapStatusBody),
-        [newStatus, checklistFile],
+        [newStatus, checklistFile, finalChecklistFile],
     );
 
     const handleStatusUpdateCancel = useCallback(() => {
         setNewStatus(undefined);
+        setChecklistFile(undefined);
+        setFinalChecklistFile(undefined);
     }, []);
 
     const isSimplifiedEapLocked = status === EAP_STATUS_NS_ADDRESSING_COMMENTS
@@ -179,7 +185,9 @@ function EapStatus(props: Props) {
 
     const confirmDisabled = (
         (newStatus === EAP_STATUS_NS_ADDRESSING_COMMENTS && isNotDefined(checklistFile))
-            || (newStatus === EAP_STATUS_PENDING_PFA && !hasValidatedBudgetFile)
+            || (newStatus === EAP_STATUS_TECHNICALLY_VALIDATED
+                && isNotDefined(finalChecklistFile))
+            || (newStatus === EAP_STATUS_APPROVED && !hasValidatedBudgetFile)
         || isDefined(responseFormErrors)
         || isSimplifiedEapLocked || isFullEapLocked
     );
@@ -233,7 +241,7 @@ function EapStatus(props: Props) {
                                 && responseFormErrors
                                 && (
                                     <Link
-                                        to="eapFullExport"
+                                        to="fullEapForm"
                                         urlParams={{ eapId }}
                                         urlSearch={isDefined(latestFullEap?.version)
                                             ? `version=${latestFullEap.version}`
@@ -292,6 +300,27 @@ function EapStatus(props: Props) {
                                 </Label>
                             </ListView>
                         )}
+                        {newStatus === EAP_STATUS_TECHNICALLY_VALIDATED && (
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
+                                <Description withLightText>
+                                    {strings.finalReviewChecklistDescription}
+                                </Description>
+                                <RawFileInput
+                                    name="final_review_checklist_file"
+                                    onChange={setFinalChecklistFile}
+                                    before={<UploadLineIcon />}
+                                    accept=".pdf, .docx, .pptx, .xlsx, .xlsm"
+                                >
+                                    {strings.finalReviewChecklistInputLabel}
+                                </RawFileInput>
+                                <Label>
+                                    {isDefined(finalChecklistFile) && finalChecklistFile.name}
+                                </Label>
+                            </ListView>
+                        )}
                         {(isSimplifiedEapLocked || isFullEapLocked) && (
                             <Alert
                                 name="revise-error-warning"
@@ -312,7 +341,7 @@ function EapStatus(props: Props) {
                                     withoutShadow
                                 />
                             )}
-                        {newStatus === EAP_STATUS_PENDING_PFA && !hasValidatedBudgetFile && (
+                        {newStatus === EAP_STATUS_APPROVED && !hasValidatedBudgetFile && (
                             <Alert
                                 name="no-budget-file-warning"
                                 type="danger"
