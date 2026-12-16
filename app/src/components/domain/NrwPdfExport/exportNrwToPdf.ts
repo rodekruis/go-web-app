@@ -14,6 +14,7 @@ interface NrwPdfText {
 }
 
 const mapAttribution = '© Mapbox © OpenStreetMap';
+const imageFormat = 'JPEG';
 
 // Opaque types.
 declare const pxUnit: unique symbol;
@@ -116,6 +117,7 @@ export default function exportNrwToPdf(props: Props) {
         orientation: 'landscape',
         unit: 'mm',
         format: 'a4',
+        compress: true,
     });
 
     const pageWidthMm = pdf.internal.pageSize.getWidth() as Mm;
@@ -156,7 +158,14 @@ export default function exportNrwToPdf(props: Props) {
     const mapHeightMm = (contentHeightMm - legendGapMm - legendHeightMm) as Mm;
 
     const mapSize = calculateDisplayArea(mapImage.aspectRatio, mapColumnWidthMm, mapHeightMm);
-    pdf.addImage(mapImage.dataUrl, 'PNG', marginMm, contentTopMm, mapSize.width, mapSize.height);
+    pdf.addImage(
+        mapImage.dataUrl,
+        imageFormat,
+        marginMm,
+        contentTopMm,
+        mapSize.width,
+        mapSize.height,
+    );
 
     // Map attribution overlaid on the bottom-left corner of the map
     const attributionPaddingMm = calculateMm(attributionPaddingPx, pageWidthMm);
@@ -182,12 +191,26 @@ export default function exportNrwToPdf(props: Props) {
             eventsColumnWidthMm,
             mapHeightMm,
         );
-        pdf.addImage(eventsImage.dataUrl, 'PNG', eventsXMm, contentTopMm, eventsSize.width, eventsSize.height);
+        pdf.addImage(
+            eventsImage.dataUrl,
+            imageFormat,
+            eventsXMm,
+            contentTopMm,
+            eventsSize.width,
+            eventsSize.height,
+        );
     }
 
     if (legendImage) {
         const legendYMm = (contentTopMm + mapHeightMm + legendGapMm) as Mm;
-        pdf.addImage(legendImage.dataUrl, 'PNG', marginMm, legendYMm, contentWidthMm, legendHeightMm);
+        pdf.addImage(
+            legendImage.dataUrl,
+            imageFormat,
+            marginMm,
+            legendYMm,
+            contentWidthMm,
+            legendHeightMm,
+        );
     }
 
     // Footer

@@ -1,10 +1,13 @@
 import {
     toCanvas,
-    toPng,
+    toJpeg,
 } from 'html-to-image';
 import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
 const screenCapturePixelRatio = 2;
+// JPEG keeps exported PDFs small; transparent areas are flattened on the white PDF page colour
+const screenCaptureJpegQuality = 0.9;
+const screenCaptureBackgroundColor = '#ffffff';
 
 const svgStyleProperties = [
     'fill',
@@ -63,9 +66,11 @@ export function captureElementClone(element: HTMLElement) {
 
     inlineSvgChildStyles(clone);
 
-    return toPng(clone, {
+    return toJpeg(clone, {
         cacheBust: true,
         pixelRatio: screenCapturePixelRatio,
+        quality: screenCaptureJpegQuality,
+        backgroundColor: screenCaptureBackgroundColor,
     })
         .then((dataUrl) => ({ dataUrl, aspectRatio: width / height }))
         .finally(() => host.remove());
@@ -97,6 +102,8 @@ function captureNrwMap(
             throw new Error('Canvas 2D context not available');
         }
         context.scale(screenCapturePixelRatio, screenCapturePixelRatio);
+        context.fillStyle = screenCaptureBackgroundColor;
+        context.fillRect(0, 0, width, height);
 
         // WebKit does not reliably render the WebGL canvas through html-to-image
         // (it is embedded as an image in an SVG foreignObject), so draw the map canvas
@@ -118,7 +125,10 @@ function captureNrwMap(
         });
         context.drawImage(overlayCanvas, 0, 0, width, height);
 
-        return { dataUrl: outputCanvas.toDataURL('image/png'), aspectRatio: width / height };
+        return {
+            dataUrl: outputCanvas.toDataURL('image/jpeg', screenCaptureJpegQuality),
+            aspectRatio: width / height,
+        };
     };
 }
 
