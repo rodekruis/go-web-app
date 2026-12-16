@@ -5,7 +5,6 @@ import {
 import { type Map as MapboxMap } from 'mapbox-gl-v3';
 
 const screenCapturePixelRatio = 2;
-// JPEG keeps exported PDFs small; transparent areas are flattened on the white PDF page colour
 const screenCaptureJpegQuality = 0.9;
 const screenCaptureBackgroundColor = '#ffffff';
 
