@@ -2,6 +2,7 @@ import {
     useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import { CloseLineIcon } from '@ifrc-go/icons';
@@ -36,6 +37,7 @@ import {
 
 import GoMapContainer from '#components/GoMapContainer';
 import useCountry from '#hooks/domain/useCountry';
+import useCountryHasAdmin2 from '#hooks/domain/useCountryHasAdmin2';
 import useDebouncedValue from '#hooks/useDebouncedValue';
 import {
     COLOR_BLACK,
@@ -49,6 +51,10 @@ import {
     MAX_PAGE_LIMIT,
 } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
+import {
+    getAdmin2CentroidTileset,
+    getAdmin2Tileset,
+} from '#utils/map';
 import {
     useLazyRequest,
     useRequest,
@@ -83,6 +89,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     const iso3 = countryDetails?.iso3;
 
     const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
+    const hasUserInteractedRef = useRef(false);
 
     const selectedCodesDebounced = useDebouncedValue(selectedCodes, 300);
 
@@ -99,25 +106,11 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     });
 
     // NOTE: To check if country has admin2 value or not
-    const {
-        response: admin2TestResponse,
-        pending: admin2TestPending,
-    } = useRequest({
-        skip: isNotDefined(iso3),
-        url: '/api/v2/admin2/',
-        query: {
-            admin1__country__iso3: iso3 ?? undefined,
-            // NOTE: we just need 1 value to check
-            limit: 1,
-        },
-    });
-
-    const hasAdmin2 = !admin2TestPending
-        && isDefined(admin2TestResponse)
-        && admin2TestResponse?.results.length > 0;
+    const { hasAdmin2 } = useCountryHasAdmin2(countryId);
 
     const { response: admin2Details } = useRequest({
         skip: isNotDefined(selectedCodesDebounced) || selectedCodesDebounced.length === 0,
+        preserveResponse: true,
         url: '/api/v2/admin2/',
         query: {
             code__in: selectedCodesDebounced ?? [],
@@ -132,14 +125,24 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     });
 
     useEffect(() => {
-        // NOTE: Hydrate selected codes from provided value(IDs) on initialization
-        if (isDefined(value)
+        if (!hasUserInteractedRef.current
+            && isDefined(value)
             && value.length > 0
             && selectedCodes.length === 0
         ) {
             retrieveAdmin2Codes(null);
         }
     }, [retrieveAdmin2Codes, value, selectedCodes]);
+
+    useEffect(() => {
+        if (hasUserInteractedRef.current
+            && selectedCodesDebounced.length === 0
+            && isDefined(value)
+            && value.length > 0
+        ) {
+            onChange(undefined, name);
+        }
+    }, [selectedCodesDebounced, value, onChange, name]);
 
     const admin2NameMap = listToMap(
         admin2Details?.results,
@@ -190,7 +193,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
 
         return {
             type: 'line',
-            'source-layer': `go-admin2-${iso3}-staging`,
+            'source-layer': getAdmin2Tileset(iso3).sourceLayer,
             paint: {
                 'line-color': COLOR_BLACK,
                 'line-opacity': 1,
@@ -213,7 +216,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         ];
         const options: Omit<FillLayer, 'id'> = {
             type: 'fill',
-            'source-layer': `go-admin2-${iso3}-staging`,
+            'source-layer': getAdmin2Tileset(iso3).sourceLayer,
             paint: {
                 'fill-color': (!value || value.length <= 0)
                     ? defaultColor
@@ -237,6 +240,10 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     }, [iso3, value, admin2CodeMap]);
 
     const adminTwoLabelLayerOptions = useMemo((): Omit<SymbolLayer, 'id'> | undefined => {
+        if (!iso3) {
+            return undefined;
+        }
+
         const textColor: NonNullable<SymbolLayer['paint']>['text-color'] = (
             value && value.length > 0
                 ? [
@@ -253,7 +260,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
 
         const options: Omit<SymbolLayer, 'id'> = {
             type: 'symbol',
-            'source-layer': `go-admin2-${iso3}-centroids`,
+            'source-layer': getAdmin2CentroidTileset(iso3).sourceLayer,
             paint: {
                 'text-color': textColor,
                 'text-opacity': 1,
@@ -280,6 +287,8 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
             return false;
         }
 
+        hasUserInteractedRef.current = true;
+
         setSelectedCodes((prevCodes) => {
             const codeIndex = prevCodes.findIndex((prevCode) => prevCode === properties.code);
 
@@ -302,23 +311,26 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     ] = useBooleanState(false);
 
     const removeSelection = useCallback((admin2Id: number) => {
+        hasUserInteractedRef.current = true;
+        const removedCode = admin2CodeMap?.[admin2Id];
+        setSelectedCodes((prevCodes) => prevCodes.filter((prevCode) => prevCode !== removedCode));
+
         const index = value?.findIndex((selectedAdmin2Id) => selectedAdmin2Id === admin2Id) ?? -1;
 
         if (index !== -1) {
             onChange(value?.toSpliced(index, 1), name);
         }
-    }, [value, onChange, name]);
+    }, [value, onChange, name, admin2CodeMap]);
 
     return (
         <ListView layout="block">
             <Container
                 heading={strings.heading}
                 headingLevel={6}
-                footer={(
+                footer={hasAdmin2 && !readOnly && (
                     <Button
                         name={undefined}
                         onClick={setShowModalTrue}
-                        disabled={readOnly || !hasAdmin2}
                     >
                         {strings.buttonLabel}
                     </Button>
@@ -398,14 +410,13 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                             />
                         )}
                         {/* eslint-disable-next-line max-len */}
-                        {adminTwoFillLayerOptions && adminTwoLineLayerOptions && adminTwoLabelLayerOptions && (
+                        {iso3 && adminTwoFillLayerOptions && adminTwoLineLayerOptions && adminTwoLabelLayerOptions && (
                             <>
                                 <MapSource
                                     sourceKey="country-admin-2"
                                     sourceOptions={{
                                         type: 'vector',
-                                        // FIXME: this should be defined as a constant
-                                        url: `mapbox://go-ifrc.go-admin2-${iso3}-staging`,
+                                        url: getAdmin2Tileset(iso3).url,
                                     }}
                                 >
                                     <MapLayer
@@ -423,7 +434,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                                     sourceKey="country-admin-2-labels"
                                     sourceOptions={{
                                         type: 'vector',
-                                        url: `mapbox://go-ifrc.go-admin2-${iso3}-centroids`,
+                                        url: getAdmin2CentroidTileset(iso3).url,
                                     }}
                                 >
                                     <MapLayer

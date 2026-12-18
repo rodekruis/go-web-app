@@ -70,6 +70,7 @@ function EventItemsTable() {
         filter: {
             startDateAfter: encodeDate(thirtyDaysAgo),
         },
+        ordering: { name: 'disaster_start_date', direction: 'dsc' },
         pageSize: 5,
     });
 
@@ -118,6 +119,10 @@ function EventItemsTable() {
             createNumberColumn<EventListItem, number>(
                 'num_affected',
                 strings.emergenciesTableAffected,
+                // FIXME(frozenhelium): go-api, ordering by num_affected uses
+                // the raw event field which is empty for most ongoing
+                // emergencies; expose a sortable value that falls back to the
+                // latest field report figure like the one displayed here
                 (item) => item.num_affected ?? getMostRecentAffectedValue(item.field_reports),
                 { sortable: true },
             ),

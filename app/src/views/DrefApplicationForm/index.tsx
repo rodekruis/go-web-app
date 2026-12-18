@@ -4,7 +4,10 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useParams } from 'react-router-dom';
+import {
+    useLocation,
+    useParams,
+} from 'react-router-dom';
 import { DownloadTwoLineIcon } from '@ifrc-go/icons';
 import {
     Button,
@@ -34,7 +37,7 @@ import {
 
 import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
 import DrefExportModal from '#components/domain/DrefExportModal';
-import { type FieldReportItem as FieldReportSearchItem } from '#components/domain/FieldReportSearchSelectInput';
+import { type EventItem as EventSearchItem } from '#components/domain/EventSearchSelectInput';
 import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
 import Link from '#components/Link';
@@ -48,7 +51,9 @@ import {
     DREF_STATUS_DRAFT,
     DREF_STATUS_FAILED,
     DREF_STATUS_FINALIZED,
+    ONSET_SUDDEN,
 } from '#utils/constants';
+import { sanitizeGlideCodes } from '#utils/domain/dref';
 import {
     type GoApiResponse,
     useLazyRequest,
@@ -78,6 +83,7 @@ import Overview from './Overview';
 import drefSchema, {
     type DrefRequestBody,
     type DrefRequestPostBody,
+    type PartialDref,
 } from './schema';
 import Submission from './Submission';
 
@@ -143,6 +149,27 @@ function getNextStep(current: DrefTabKey, direction: 1 | -1, typeOfDref: TypeOfD
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const { drefId } = useParams<{ drefId: string }>();
+    const { state: navigationState } = useLocation();
+    // A new DREF can be seeded with any partial form value passed via router state
+    // (e.g. from the DREF decision tree); an existing DREF loads from the API instead.
+    const initialValueFromRouteState = isNotDefined(drefId)
+        ? (navigationState as PartialDref | null)
+        : undefined;
+
+    // set by the Emergency page's "Create DREF Application" action
+    const prefilledEventId = useMemo(
+        () => {
+            if (isDefined(drefId)) {
+                return undefined;
+            }
+
+            const eventIdFromState = Number(navigationState?.event);
+            return Number.isFinite(eventIdFromState) && eventIdFromState > 0
+                ? eventIdFromState
+                : undefined;
+        },
+        [drefId, navigationState],
+    );
 
     const alert = useAlert();
     const { navigate } = useRouting();
@@ -168,8 +195,8 @@ export function Component() {
     const [districtOptions, setDistrictOptions] = useState<
         DistrictItem[] | undefined | null
     >([]);
-    const [fieldReportOptions, setFieldReportOptions] = useState<
-        FieldReportSearchItem[] | undefined | null
+    const [eventOptions, setEventOptions] = useState<
+        EventSearchItem[] | undefined | null
     >([]);
 
     const {
@@ -184,6 +211,24 @@ export function Component() {
         {
             value: {
                 operation_timeframe_imminent: OPERATION_TIMEFRAME_IMMINENT,
+                ...initialValueFromRouteState,
+                // Route-state seeding skips the type select's change handler,
+                // which derives these fields; without them the imminent-only
+                // inputs (proposed actions) do not render.
+                ...(initialValueFromRouteState?.type_of_dref === TYPE_IMMINENT ? {
+                    type_of_onset: initialValueFromRouteState.type_of_onset ?? ONSET_SUDDEN,
+                    proposed_action: initialValueFromRouteState.proposed_action ?? [
+                        {
+                            client_id: randomString(),
+                            proposed_type: EARLY_ACTION,
+                        },
+                        {
+                            client_id: randomString(),
+                            proposed_type: EARLY_RESPONSE,
+                        },
+                    ],
+                } : undefined),
+                ...(isDefined(prefilledEventId) ? { event: prefilledEventId } : undefined),
             },
         },
     );
@@ -585,6 +630,7 @@ export function Component() {
                 updateDref({
                     ...result.value,
                     modified_at: modifiedAt ?? lastModifiedAtRef.current,
+                    glide_codes: sanitizeGlideCodes(result.value.glide_codes),
                     cover_image_file: isNotDefined(result.value.cover_image_file?.id)
                         ? null : result.value.cover_image_file,
                     event_map_file: isNotDefined(result.value.event_map_file?.id)
@@ -594,6 +640,7 @@ export function Component() {
                 createDref({
                     ...result.value,
                     modified_at: modifiedAt ?? lastModifiedAtRef.current,
+                    glide_codes: sanitizeGlideCodes(result.value.glide_codes),
                     cover_image_file: isNotDefined(result.value.cover_image_file?.id)
                         ? null : result.value.cover_image_file,
                     event_map_file: isNotDefined(result.value.event_map_file?.id)
@@ -809,8 +856,8 @@ export function Component() {
                                 disabled={disabled}
                                 districtOptions={districtOptions}
                                 setDistrictOptions={setDistrictOptions}
-                                fieldReportOptions={fieldReportOptions}
-                                setFieldReportOptions={setFieldReportOptions}
+                                eventOptions={eventOptions}
+                                setEventOptions={setEventOptions}
                             />
                         </TabPanel>
                         <TabPanel name="eventDetail">

@@ -20,14 +20,11 @@ const overviewTabFields = [
     'national_society_contact_email',
     'national_society_contact_phone_number',
     'partners',
+    'include_rcrc_climate_center',
     'partner_contacts',
     'dref_focal_point_name',
     'dref_focal_point_email',
     'dref_focal_point_phone_number',
-    'ifrc_delegation_focal_point_name',
-    'ifrc_delegation_focal_point_title',
-    'ifrc_delegation_focal_point_email',
-    'ifrc_delegation_focal_point_phone_number',
     'dref_focal_point_name',
     'dref_focal_point_title',
     'dref_focal_point_email',
@@ -44,25 +41,19 @@ const overviewTabFields = [
     'ifrc_regional_head_dcc_title',
     'ifrc_regional_head_dcc_email',
     'ifrc_regional_head_dcc_phone_number',
-    'ifrc_global_ops_coordinator_name',
-    'ifrc_global_ops_coordinator_title',
-    'ifrc_global_ops_coordinator_email',
-    'ifrc_global_ops_coordinator_phone_number',
-    'ifrc_head_of_delegation_name',
-    'ifrc_head_of_delegation_title',
-    'ifrc_head_of_delegation_email',
-    'ifrc_head_of_delegation_phone_number',
 ] as const satisfies FormKeys[];
 
 type OverviewKeys = typeof overviewTabFields[number];
 
 const riskAnalysisTabFields = [
     'prioritized_hazard_and_impact',
-    'hazard_impact_images',
+    'hazard_impact_files',
+    'potential_risks',
     'risks_selected_protocols',
-    'risk_selected_protocols_images',
+    'risk_selected_protocols_files',
+    'early_actions',
     'selected_early_actions',
-    'selected_early_actions_images',
+    'selected_early_actions_files',
 ] as const satisfies Exclude<FormKeys, OverviewKeys>[];
 
 type RiskAnalysisKeys = typeof riskAnalysisTabFields[number];
@@ -71,14 +62,15 @@ const earlyActionTabFields = [
     'overall_objective_intervention',
     'potential_geographical_high_risk_areas',
     'admin2',
-    'people_targeted',
+    'districts',
+    'total_people_targeted',
     'assisted_through_operation',
     'selection_criteria',
     'trigger_statement',
     'seap_lead_time',
     'seap_lead_timeframe_unit',
-    'operational_timeframe',
-    'operational_timeframe_unit',
+    'activation_timeframe',
+    'activation_timeframe_unit',
     'trigger_threshold_justification',
     'next_step_towards_full_eap',
 ] as const satisfies Exclude<FormKeys, OverviewKeys | RiskAnalysisKeys>[];
@@ -180,12 +172,13 @@ export function checkTabErrors(
     return hasErrorOnAnyField;
 }
 
-export const charLimits = {
+export const wordLimits = {
     prioritized_hazard_and_impact: 500,
-    risks_selected_protocols: 150,
-    selected_early_actions: 150,
+    risks_selected_protocols: 500,
+    selected_early_actions: 500,
     overall_objective_intervention: 150,
     potential_geographical_high_risk_areas: 100,
+    districts: 100,
     assisted_through_operation: 100,
     selection_criteria: 100,
     trigger_statement: 100,
@@ -193,5 +186,6 @@ export const charLimits = {
     next_step_towards_full_eap: 100,
     early_action_capability: 500,
     rcrc_movement_involvement: 150,
-    people_targeted: 2000,
-} satisfies { [key in FormKeys]?: number };
+    total_people_targeted: 2000,
+    max_total_people_targeted: 10000000,
+} satisfies { [key in FormKeys | 'max_total_people_targeted']?: number };

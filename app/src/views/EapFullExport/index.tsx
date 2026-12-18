@@ -22,10 +22,15 @@ import Link from '#components/printable/Link';
 import PrintableContainer from '#components/printable/PrintableContainer';
 import PrintableDataDisplay from '#components/printable/PrintableDataDisplay';
 import PrintableDescription from '#components/printable/PrintableDescription';
+import PrintableFileOutput from '#components/printable/PrintableFileOutput';
 import PrintableLabel from '#components/printable/PrintableLabel';
 import PrintablePage from '#components/printable/PrintablePage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useDebouncedValue from '#hooks/useDebouncedValue';
+import {
+    getEapAdmin1Areas,
+    getEapAdminAreaTitle,
+} from '#utils/domain/eapAdminArea';
 import { useRequest } from '#utils/restRequest';
 
 import PrintableContactOutput from './PrintableContactOutput';
@@ -100,7 +105,7 @@ export function Component() {
         url: '/api/v2/eap/options/',
     });
 
-    const { eap_sector, eap_approach } = useGlobalEnums();
+    const { eap_sector, eap_approach, eap_timeframe } = useGlobalEnums();
 
     const eapSectorTitleMap = listToMap(
         eap_sector,
@@ -112,6 +117,17 @@ export function Component() {
         eap_approach,
         ({ key }) => key,
         ({ value }) => value,
+    );
+
+    const eapTimeframeTitleMap = listToMap(
+        eap_timeframe,
+        ({ key }) => key,
+        ({ value }) => value,
+    );
+
+    const admin1Areas = useMemo(
+        () => getEapAdmin1Areas(fullEapResponse?.districts),
+        [fullEapResponse],
     );
 
     const {
@@ -135,29 +151,30 @@ export function Component() {
         technical_working_groups_in_place_description,
 
         hazard_selection,
-        hazard_selection_images,
+        hazard_selection_files,
         exposed_element_and_vulnerability_factor,
-        exposed_element_and_vulnerability_factor_images,
+        exposed_element_and_vulnerability_factor_files,
         prioritized_impact,
-        prioritized_impact_images,
+        prioritized_impact_files,
         prioritized_impacts,
         risk_analysis_source_of_information,
 
         trigger_statement,
         trigger_statement_source_of_information,
         lead_time,
+        lead_timeframe_unit,
         forecast_selection,
-        forecast_selection_images,
+        forecast_selection_files,
         forecast_table_file_details,
         definition_and_justification_impact_level,
-        definition_and_justification_impact_level_images,
+        definition_and_justification_impact_level_files,
         identification_of_the_intervention_area,
-        identification_of_the_intervention_area_images,
+        identification_of_the_intervention_area_files,
         trigger_model_source_of_information,
 
         early_actions,
         early_action_selection_process,
-        early_action_selection_process_images,
+        early_action_selection_process_files,
         theory_of_change_table_file_details,
         evidence_base,
         evidence_base_source_of_information,
@@ -168,10 +185,10 @@ export function Component() {
         feasibility,
 
         early_action_implementation_process,
-        early_action_implementation_images,
+        early_action_implementation_files,
         trigger_activation_system,
-        trigger_activation_system_images,
-        people_targeted,
+        trigger_activation_system_files,
+        total_people_targeted,
         selection_of_target_population,
         stop_mechanism,
         activation_process_source_of_information,
@@ -219,6 +236,7 @@ export function Component() {
         trigger_statement_source_of_information:
         prev_trigger_statement_source_of_information,
         lead_time: prev_lead_time,
+        lead_timeframe_unit: prev_lead_timeframe_unit,
         forecast_selection: prev_forecast_selection,
         definition_and_justification_impact_level:
         prev_definition_and_justification_impact_level,
@@ -241,7 +259,7 @@ export function Component() {
         early_action_implementation_process:
         prev_early_action_implementation_process,
         trigger_activation_system: prev_trigger_activation_system,
-        people_targeted: prev_people_targeted,
+        total_people_targeted: prev_total_people_targeted,
         selection_of_target_population: prev_selection_of_target_population,
         stop_mechanism: prev_stop_mechanism,
         activation_process_source_of_information:
@@ -267,14 +285,14 @@ export function Component() {
 
     const eapTitle = [
         country_details?.name,
-        admin2_details?.map(({ name }) => name).join(', '),
+        getEapAdminAreaTitle(admin2_details, admin1Areas),
         disaster_type_details?.name,
     ]
         .filter(isTruthyString)
         .join(' | ');
 
     const prevKeyActorsMapping = useMemo(
-        () => listToMap(prev_key_actors ?? [], (actor) => actor.national_society),
+        () => listToMap(prev_key_actors ?? [], (actor) => actor.partner),
         [prev_key_actors],
     );
 
@@ -342,6 +360,22 @@ export function Component() {
         () => listToMap(prev_early_actions ?? [], (action) => action.id!),
         [prev_early_actions],
     );
+
+    const leadTimeUnitLabel = lead_timeframe_unit
+        ? eapTimeframeTitleMap?.[lead_timeframe_unit]
+        : undefined;
+
+    const leadTimeWithUnit = isDefined(lead_time)
+        ? [String(lead_time), leadTimeUnitLabel].filter(isTruthyString).join(' ')
+        : undefined;
+
+    const prevLeadTimeUnitLabel = prev_lead_timeframe_unit
+        ? eapTimeframeTitleMap?.[prev_lead_timeframe_unit]
+        : undefined;
+
+    const prevLeadTimeWithUnit = isDefined(prev_lead_time)
+        ? [String(prev_lead_time), prevLeadTimeUnitLabel].filter(isTruthyString).join(' ')
+        : undefined;
 
     const previewReady = !eapRegistrationPending && !fullEapPending && !prevFullEapPending;
 
@@ -545,7 +579,7 @@ export function Component() {
                             <PrintableDataDisplay
                                 label={strings.eapApprovedLabel}
                                 value={approved_at}
-                                valueType="text"
+                                valueType="date"
                                 strongValue
                                 variant="block"
                                 withPadding
@@ -623,25 +657,6 @@ export function Component() {
                         </PrintableContainer>
                     </PrintableContainer>
                     <PrintableContainer
-                        heading={strings.delegationLabel}
-                        headingLevel={4}
-                    >
-                        <PrintableContactOutput
-                            label={strings.delegationFocalLabel}
-                            namePrefix="ifrc_delegation_focal_point"
-                            data={fullEapResponse}
-                            prevData={prevFullEapResponse}
-                            withDiff={withDiff}
-                        />
-                        <PrintableContactOutput
-                            label={strings.delegationHeadLabel}
-                            namePrefix="ifrc_head_of_delegation"
-                            data={fullEapResponse}
-                            prevData={prevFullEapResponse}
-                            withDiff={withDiff}
-                        />
-                    </PrintableContainer>
-                    <PrintableContainer
                         heading={strings.regionalGlobalLabel}
                         headingLevel={4}
                     >
@@ -669,13 +684,6 @@ export function Component() {
                         <PrintableContactOutput
                             label={strings.regionalHeadLabel}
                             namePrefix="ifrc_regional_head_dcc"
-                            data={fullEapResponse}
-                            prevData={prevFullEapResponse}
-                            withDiff={withDiff}
-                        />
-                        <PrintableContactOutput
-                            label={strings.globalOpsLabel}
-                            namePrefix="ifrc_global_ops_coordinator"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
                             withDiff={withDiff}
@@ -721,11 +729,8 @@ export function Component() {
                             headingLevel={4}
                             heading={(
                                 <PrintableLabel
-                                    value={actor.national_society_details.society_name}
-                                    prevValue={
-                                        prevKeyActorsMapping[actor.national_society]
-                                            ?.national_society_details.society_name
-                                    }
+                                    value={actor.partner}
+                                    prevValue={prevKeyActorsMapping[actor.partner]?.partner}
                                     withDiff={withDiff}
                                 />
                             )}
@@ -733,7 +738,7 @@ export function Component() {
                             <PrintableDescription
                                 value={actor.description}
                                 prevValue={
-                                    prevKeyActorsMapping[actor.national_society]
+                                    prevKeyActorsMapping[actor.partner]
                                         ?.description
                                 }
                                 withDiff={withDiff}
@@ -796,9 +801,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer headingLevel={3}>
-                    {hazard_selection_images?.map((hazard) => (
-                        <Image key={hazard.id} src={hazard.file} caption={hazard.caption} />
-                    ))}
+                    <PrintableFileOutput
+                        files={hazard_selection_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.exposedElementsLabel}
@@ -811,15 +816,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer headingLevel={3}>
-                    <div className={styles.imageItems}>
-                        {exposed_element_and_vulnerability_factor_images?.map((element) => (
-                            <Image
-                                key={element.id}
-                                src={element.file}
-                                caption={element.caption}
-                            />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={exposed_element_and_vulnerability_factor_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.prioritizedImpactHeading}
@@ -856,15 +855,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {prioritized_impact_images?.map((element) => (
-                            <Image
-                                key={element.id}
-                                src={element.file}
-                                caption={element.caption}
-                            />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={prioritized_impact_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.sourceInformationLabel}
@@ -939,9 +932,9 @@ export function Component() {
                     <ListView layout="grid">
                         <PrintableDataDisplay
                             label={strings.leadTimeLabel}
-                            value={lead_time}
-                            prevValue={prev_lead_time}
-                            valueType="number"
+                            value={leadTimeWithUnit}
+                            prevValue={prevLeadTimeWithUnit}
+                            valueType="text"
                             variant="block"
                             withBackground
                             withPadding
@@ -1004,15 +997,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {forecast_selection_images?.map((element) => (
-                            <Image
-                                key={element.id}
-                                src={element.file}
-                                caption={element.caption}
-                            />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={forecast_selection_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer>
                     <Link href={forecast_table_file_details?.file}>
@@ -1030,17 +1017,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {definition_and_justification_impact_level_images?.map(
-                            (element) => (
-                                <Image
-                                    key={element.id}
-                                    src={element.file}
-                                    caption={element.caption}
-                                />
-                            ),
-                        )}
-                    </div>
+                    <PrintableFileOutput
+                        files={definition_and_justification_impact_level_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.identificationInterventionLabel}
@@ -1053,15 +1032,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {identification_of_the_intervention_area_images?.map((element) => (
-                            <Image
-                                key={element.id}
-                                src={element.file}
-                                caption={element.caption}
-                            />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={identification_of_the_intervention_area_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.sourceInformationLabel}
@@ -1156,11 +1129,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {early_action_selection_process_images?.map((element) => (
-                            <Image src={element.file} caption={element.caption} />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={early_action_selection_process_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer>
                     <Link href={theory_of_change_table_file_details?.file}>
@@ -1407,6 +1378,8 @@ export function Component() {
                                                     prevActivity={prevActivity}
                                                     index={index}
                                                     withDiff={withDiff}
+                                                    withActivation
+                                                    withoutTimeframe
                                                 />
                                             );
                                         },
@@ -1428,6 +1401,7 @@ export function Component() {
                                                 prevActivity={prevActivity}
                                                 index={index}
                                                 withDiff={withDiff}
+                                                withActivation
                                             />
                                         );
                                     })}
@@ -1572,6 +1546,8 @@ export function Component() {
                                                 prevActivity={prevActivity}
                                                 index={index}
                                                 withDiff={withDiff}
+                                                withActivation
+                                                withoutTimeframe
                                             />
                                         );
                                     })}
@@ -1592,6 +1568,7 @@ export function Component() {
                                                 prevActivity={prevActivity}
                                                 index={index}
                                                 withDiff={withDiff}
+                                                withActivation
                                             />
                                         );
                                     })}
@@ -1624,11 +1601,9 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer>
-                    <div className={styles.imageItems}>
-                        {early_action_implementation_images?.map((element) => (
-                            <Image src={element.file} caption={element.caption} />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={early_action_implementation_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer
                     heading={strings.triggerActivationLabel}
@@ -1649,18 +1624,16 @@ export function Component() {
                     />
                 </PrintableContainer>
                 <PrintableContainer headingLevel={3}>
-                    <div className={styles.imageItems}>
-                        {trigger_activation_system_images?.map((element) => (
-                            <Image src={element.file} caption={element.caption} />
-                        ))}
-                    </div>
+                    <PrintableFileOutput
+                        files={trigger_activation_system_files}
+                    />
                 </PrintableContainer>
                 <PrintableContainer headingLevel={3}>
                     <ListView layout="grid">
                         <PrintableDataDisplay
                             label={strings.peopleTargetLabel}
-                            value={people_targeted}
-                            prevValue={prev_people_targeted}
+                            value={total_people_targeted}
+                            prevValue={prev_total_people_targeted}
                             valueType="number"
                             variant="block"
                             withBackground

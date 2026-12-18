@@ -99,8 +99,12 @@ export const DREF_TYPE_ASSESSMENT = 1 satisfies TypeOfDrefEnum;
 export const DREF_TYPE_RESPONSE = 2 satisfies TypeOfDrefEnum;
 export const DREF_TYPE_LOAN = 3 satisfies TypeOfDrefEnum;
 
+// NOTE: mirrors the per-code length of the server's glide_codes array field
+export const MAX_GLIDE_CODE_LENGTH = 18;
+
 type TypeOfOnsetEnum = components<'read'>['schemas']['DrefDrefOnsetTypeEnumKey'];
 export const ONSET_SLOW = 1 satisfies TypeOfOnsetEnum;
+export const ONSET_SUDDEN = 2 satisfies TypeOfOnsetEnum;
 
 // Subscriptions
 type SubscriptionRecordTypeEnum = components<'read'>['schemas']['RtypeEnum'];
@@ -138,14 +142,20 @@ export type CategoryType = components<'read'>['schemas']['ApiActionCategoryEnumK
 
 // Common
 
-// FIXME: we need to identify a typesafe way to get this value
+// FIXME: we need to identify a typesafe way to get these values
 export const DISASTER_TYPE_EPIDEMIC = 1;
+export const DISASTER_TYPE_OTHER = 13;
+export const DISASTER_TYPE_DROUGHT = 20;
+export const DISASTER_TYPE_FLOOD = 12;
 
 type Visibility = components<'read'>['schemas']['ApiVisibilityChoicesEnumKey'];
 export const VISIBILITY_RCRC_MOVEMENT = 1 satisfies Visibility;
 export const VISIBILITY_IFRC_SECRETARIAT = 2 satisfies Visibility;
 export const VISIBILITY_PUBLIC = 3 satisfies Visibility;
 export const VISIBILITY_IFRC_NS = 4 satisfies Visibility;
+
+type ProfileOrganizationType = components<'read'>['schemas']['ApiProfileOrgTypesEnumKey'];
+export const ORGANIZATION_TYPE_OTHER = 'OTHR' satisfies ProfileOrganizationType;
 
 export type DisasterCategory = components<'read'>['schemas']['ApiAlertLevelEnumKey'];
 export const DISASTER_CATEGORY_YELLOW = 0 satisfies DisasterCategory;
@@ -164,6 +174,26 @@ export const REGION_AMERICAS = 1 satisfies Region;
 export const REGION_ASIA = 2 satisfies Region;
 export const REGION_EUROPE = 3 satisfies Region;
 export const REGION_MENA = 4 satisfies Region;
+export const regionKeyList: Region[] = [
+    REGION_AFRICA,
+    REGION_AMERICAS,
+    REGION_ASIA,
+    REGION_EUROPE,
+    REGION_MENA,
+];
+
+// TODO: use these in ActiveOperationMap and AppealsOverYearsChart, which keep their own copies
+type AppealType = components<'read'>['schemas']['ApiAppealTypeEnumKey'];
+const APPEAL_TYPE_DREF = 0 satisfies AppealType;
+const APPEAL_TYPE_EMERGENCY = 1 satisfies AppealType;
+const APPEAL_TYPE_INTERNATIONAL = 2 satisfies AppealType;
+const APPEAL_TYPE_EAP = 3 satisfies AppealType;
+export const appealTypeKeyList: AppealType[] = [
+    APPEAL_TYPE_DREF,
+    APPEAL_TYPE_EMERGENCY,
+    APPEAL_TYPE_INTERNATIONAL,
+    APPEAL_TYPE_EAP,
+];
 
 export type CountryRecordTypeEnum = components<'read'>['schemas']['ApiCountryTypeEnumKey'];
 // const COUNTRY_RECORD_TYPE_COUNTRY = 1 satisfies CountryRecordTypeEnum;
@@ -245,5 +275,10 @@ export const EAP_STATUS_UNDER_DEVELOPMENT = 10 satisfies EapStatus;
 export const EAP_STATUS_UNDER_REVIEW = 20 satisfies EapStatus;
 export const EAP_STATUS_NS_ADDRESSING_COMMENTS = 30 satisfies EapStatus;
 export const EAP_STATUS_TECHNICALLY_VALIDATED = 40 satisfies EapStatus;
-export const EAP_STATUS_PENDING_PFA = 50 satisfies EapStatus;
-export const EAP_STATUS_APPROVED = 60 satisfies EapStatus;
+export const EAP_STATUS_APPROVED = 50 satisfies EapStatus;
+export const EAP_STATUS_PROJECT_AGREEMENT_SIGNED = 60 satisfies EapStatus;
+export const EAP_ACCEPTED_FILE_FORMATS = '.pdf, .docx, .pptx, .xlsx, image/*';
+
+type PerLearningTypeEnumKey = components['schemas']['PerLearningTypeEnumKey'];
+
+export const PER_LEARNING_LESSONS_LEARNED = 1 satisfies PerLearningTypeEnumKey;

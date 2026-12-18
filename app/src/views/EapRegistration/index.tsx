@@ -1,18 +1,19 @@
 import {
-    type ElementRef,
+    type ComponentRef,
     useCallback,
     useRef,
     useState,
 } from 'react';
 import {
     Button,
+    Checkbox,
     Container,
-    DateInput,
     InputSection,
     ListView,
     Modal,
     Radio,
     RadioInput,
+    TextInput,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -30,6 +31,7 @@ import {
 import ContactInputsSection from '#components/domain/ContactInputsSection';
 import CountrySelectInput from '#components/domain/CountrySelectInput';
 import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+import EapMonthYearInput from '#components/domain/EapMonthYearInput';
 import NationalSocietyMultiSelectInput from '#components/domain/NationalSocietyMultiSelectInput';
 import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
 import Link from '#components/Link';
@@ -37,10 +39,6 @@ import Page from '#components/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
-import {
-    getFullDateFromYearMonth,
-    getYearMonthFromFullDate,
-} from '#utils/domain/eap';
 import {
     type GoApiResponse,
     useLazyRequest,
@@ -80,7 +78,7 @@ export function Component() {
     const { eap_eap_type: eapFormOptions } = useGlobalEnums();
 
     const error = getErrorObject(formError);
-    const formContentRef = useRef<ElementRef<'div'>>(null);
+    const formContentRef = useRef<ComponentRef<'div'>>(null);
 
     const [
         showEapRegistrationsuccessModal,
@@ -118,13 +116,6 @@ export function Component() {
         },
     });
 
-    const onExpectedSubmissionTimeChange = useCallback((val: string | undefined) => {
-        if (!val) {
-            return;
-        }
-        setFieldValue(getFullDateFromYearMonth(val), 'expected_submission_time');
-    }, [setFieldValue]);
-
     const handleEapTypeNotSureClick = useCallback(() => {
         setFieldValue(undefined, 'eap_type');
     }, [setFieldValue]);
@@ -156,6 +147,12 @@ export function Component() {
         setError,
     ]);
 
+    const handleDisasterTypeChange = useCallback((newValue: number | undefined) => {
+        setFieldValue(newValue, 'disaster_type');
+        // NOTE: The sub type is specific to the selected disaster type
+        setFieldValue(undefined, 'disaster_sub_type');
+    }, [setFieldValue]);
+
     const handleNationalSocietyInputChange = useCallback((newValue: number | undefined) => {
         setFieldValue(newValue, 'national_society');
         setFieldValue(newValue, 'country');
@@ -176,7 +173,8 @@ export function Component() {
                 {
                     link: (
                         <Link
-                            to="eapDetail"
+                            href="mailto:DREF.anticipatorypillar@ifrc.org"
+                            external
                             withUnderline
                         >
                             {strings.registrationLink}
@@ -244,9 +242,17 @@ export function Component() {
                             <DisasterTypeSelectInput
                                 name="disaster_type"
                                 value={value?.disaster_type}
-                                onChange={setFieldValue}
+                                onChange={handleDisasterTypeChange}
                                 error={error?.disaster_type}
                                 disabled={disabled}
+                            />
+                            <TextInput
+                                name="disaster_sub_type"
+                                value={value?.disaster_sub_type}
+                                onChange={setFieldValue}
+                                error={error?.disaster_sub_type}
+                                disabled={disabled}
+                                placeholder={strings.disasterSubTypePlaceholder}
                             />
                         </InputSection>
                         <InputSection
@@ -279,16 +285,15 @@ export function Component() {
                             description={strings.submissionDescription}
                             withAsteriskOnTitle
                             numPreferredColumns={2}
+                            error={error?.expected_submission_time}
                         >
-                            <DateInput
+                            <EapMonthYearInput
                                 name="expected_submission_time"
-                                type="month"
-                                onChange={onExpectedSubmissionTimeChange}
-                                value={getYearMonthFromFullDate(value?.expected_submission_time)}
-                                error={error?.expected_submission_time}
+                                value={value?.expected_submission_time}
+                                onChange={setFieldValue}
                             />
                             <Radio
-                                name="expected_submission_time"
+                                name={undefined}
                                 value={isNotDefined(value?.expected_submission_time)}
                                 onClick={handleSubmissionTimeNotSureClick}
                             >
@@ -298,15 +303,24 @@ export function Component() {
                         <InputSection
                             title={strings.partnersInvolved}
                             description={strings.partnersInvolvedDescription}
-                            withAsteriskOnTitle
                         >
-                            <NationalSocietyMultiSelectInput
-                                name="partners"
-                                value={value.partners}
-                                error={getErrorString(error?.partners)}
-                                onChange={setFieldValue}
-                                disabled={disabled}
-                            />
+                            <ListView layout="block">
+                                <NationalSocietyMultiSelectInput
+                                    name="partners"
+                                    value={value.partners}
+                                    error={getErrorString(error?.partners)}
+                                    onChange={setFieldValue}
+                                    disabled={disabled}
+                                />
+                                <Checkbox
+                                    name="include_rcrc_climate_center"
+                                    value={value.include_rcrc_climate_center}
+                                    onChange={setFieldValue}
+                                    error={error?.include_rcrc_climate_center}
+                                    disabled={disabled}
+                                    label={strings.rcrcClimateCenter}
+                                />
+                            </ListView>
                         </InputSection>
                     </ListView>
                 </Container>
@@ -326,6 +340,7 @@ export function Component() {
                             setFieldValue={setFieldValue}
                             namePrefix="national_society_contact"
                             withRequiredNameAndEmail
+                            withRequiredTitle
                         />
                         <ContactInputsSection
                             title={strings.ifrcContact}
