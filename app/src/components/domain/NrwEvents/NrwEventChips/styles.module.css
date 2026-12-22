@@ -30,7 +30,7 @@
         }
 
         &.trigger-chip {
-            --color-background: var(--nrw-color-alert-high);
+            --color-background: var(--nrw-color-alert-trigger);
             --color-text: var(--go-ui-color-white);
         }
     }

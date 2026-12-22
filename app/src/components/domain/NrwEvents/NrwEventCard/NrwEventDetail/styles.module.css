@@ -62,6 +62,6 @@
 
     .timestamps {
         text-align: right;
-        color: var(--go-ui-color-text-light);
+        color: var(--go-ui-color-gray-70);
     }
 }
