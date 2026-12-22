@@ -72,8 +72,10 @@ function useNrwMapView(props: {
     // MapView preference: URL > countries > default.
     // Only the map view of the URL is followed: the default view would move the
     // map away while the bounds of a selected event are pending.
+    // And only on the browser back and forward buttons: the map writes its own view to
+    // the URL as well, which must not move it, as the map may have left that view already.
     const mapView: MapView = isDefined(urlMapView)
-        ? { ...urlMapView, followCenterAndZoom: true }
+        ? { ...urlMapView, followCenterAndZoom: isHistoryNavigation }
         : countryMapView ?? defaultMapView;
 
     return { mapView, preserveMapView };

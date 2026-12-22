@@ -34,8 +34,9 @@ import {
 } from '#views/CountryProfileNationalRiskWatch/types';
 
 import captureNrwMap from '../captureNrwMapScreenCapture';
+import listenToSettledNrwMapView from '../listenToSettledNrwMapView';
 import NrwMapContext from '../NrwMapContext';
-import useNrwMapFollowView, { isFollowMapViewMove } from '../useNrwMapFollowView';
+import useNrwMapFollowView from '../useNrwMapFollowView';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
@@ -147,10 +148,7 @@ function NrwMapContainer(props: {
         map.on('zoom', updateZoomLimits);
         updateZoomLimits();
 
-        map.on('moveend', (event) => {
-            if (isFollowMapViewMove(event)) {
-                return;
-            }
+        listenToSettledNrwMapView(map, () => {
             onMapViewChangeRef.current(
                 map.getZoom() as Zoom,
                 map.getCenter().lat as Latitude,

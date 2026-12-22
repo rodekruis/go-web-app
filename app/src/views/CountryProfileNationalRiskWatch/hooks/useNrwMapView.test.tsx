@@ -85,7 +85,30 @@ describe('useNrwMapView', () => {
         expect(result.current.preserveMapView).toBe(false);
     });
 
-    test('does not keep the map view that the map wrote to the url itself', () => {
+    test('fits the map to the countries when the user removes the map view, e.g. to all events', () => {
+        // Arrange
+        const { result, rerender } = renderMapView({
+            zoom: 9.42,
+            latitude: 10.897015,
+            longitude: 40.473302,
+        });
+
+        // Act
+        rerender({
+            zoom: null,
+            latitude: null,
+            longitude: null,
+            isHistoryNavigation: false,
+        });
+
+        // Assert
+        expect(result.current.mapView.fitBounds).toEqual([
+            new NrwLngLat(40 as Longitude, 10 as Latitude),
+            new NrwLngLat(41 as Longitude, 11 as Latitude),
+        ]);
+    });
+
+    test('does not keep or follow the map view that the map wrote to the url itself', () => {
         // Arrange: the url gets a map view after the page opened without one.
         const { result, rerender } = renderMapView({ zoom: null, latitude: null, longitude: null });
 
@@ -99,9 +122,11 @@ describe('useNrwMapView', () => {
 
         // Assert
         expect(result.current.preserveMapView).toBe(false);
+        expect(result.current.mapView.followCenterAndZoom).toBe(false);
+        expect(result.current.mapView.fitBounds).toBeUndefined();
     });
 
-    test('keeps the map view of a history entry, after the back or forward button', () => {
+    test('keeps and follows the map view of a history entry, after the back or forward button', () => {
         // Arrange
         const { result, rerender } = renderMapView({
             zoom: 9.42,
@@ -120,5 +145,6 @@ describe('useNrwMapView', () => {
 
         // Assert
         expect(result.current.preserveMapView).toBe(true);
+        expect(result.current.mapView.followCenterAndZoom).toBe(true);
     });
 });
