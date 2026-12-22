@@ -109,8 +109,8 @@ describe('NrwLegendBanner', () => {
 
         // Assert
         screen.getByText('Flood depth:');
-        screen.getByText('<0.25 m');
-        screen.getByText('>2.5 m');
+        screen.getByText('<0.1 m');
+        screen.getByText('>1.5 m');
     });
 
     test('shows the visible exposed population layer of the event as categories', () => {
