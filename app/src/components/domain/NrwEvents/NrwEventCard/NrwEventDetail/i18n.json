@@ -1,18 +1,19 @@
 {
     "namespace": "nrwEvents",
     "strings": {
-        "nrwEventDetailStartsLabel": "Starts:",
-        "nrwEventDetailStartedLabel": "Started:",
-        "nrwEventDetailStartsToday": "Today",
-        "nrwEventDetailStartsTomorrow": "Tomorrow",
-        "nrwEventDetailStartsInDays": "In {days} days",
-        "nrwEventDetailStartValue": "{relative}, {date}",
+        "nrwEventDetailStartUpcomingLabel": "Forecasted to start:",
+        "nrwEventDetailStartReachedLabel": "Started:",
+        "nrwEventDetailTriggerUpcomingLabel": "Reaches trigger threshold:",
+        "nrwEventDetailTriggerReachedLabel": "Reached trigger threshold:",
+        "nrwEventDetailUpcomingToday": "Today, {date}",
+        "nrwEventDetailUpcomingTomorrow": "Tomorrow, {date}",
+        "nrwEventDetailUpcomingInDays": "In {days} days, {date}",
         "nrwEventDetailAdvisoryLabel": "Advisory:",
-        "nrwEventDetailAdvisoryTrigger": "Trigger - activate EAP",
-        "nrwEventDetailAdvisoryAlert": "Alert - notify relevant stakeholders",
+        "nrwEventDetailAdvisoryTrigger": "Trigger threshold met - follow agreed protocol",
+        "nrwEventDetailAdvisoryAlert": "Alert - Notify relevant stakeholders",
         "nrwEventDetailExposedAdminAreasHeading": "Exposed areas:",
         "nrwEventDetailBackButton": "Back",
         "nrwEventDetailDataSourcesHeading": "Data sources:",
-        "nrwEventDetailTimestamps": "Event created: {created}, Last updated: {updated}"
+        "nrwEventDetailTimestamps": "First detected on: {created}, Updated on: {updated}"
     }
 }

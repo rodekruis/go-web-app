@@ -4,7 +4,6 @@
         "nrwEventNameHazardFloods": "Flood",
         "nrwEventNameHazardDrought": "Drought",
         "nrwEventNameHazardTropicalCyclone": "Tropical cyclone",
-        "nrwEventName": "{hazard} - {label}",
-        "nrwEventNameWithDate": "{hazard} - {label} - {date}"
+        "nrwEventName": "{hazard} - {label}"
     }
 }

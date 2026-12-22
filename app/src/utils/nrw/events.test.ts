@@ -16,6 +16,7 @@ import {
 
 import {
     formatNrwEventDate,
+    formatNrwEventShortDate,
     getExposedAdminArea,
     getNrwAllExposedPlaceCodes,
     getNrwDrillPath,
@@ -25,6 +26,7 @@ import {
     getNrwExposedPopulationByPlaceCode,
     getNrwInitialAdminLevel,
     getNrwSortedForecastSources,
+    hasNrwEventReachedTrigger,
 } from './events';
 
 function createEvent(exposedAdminAreas: NrwEvent['exposedAdminAreas']): NrwEvent {
@@ -68,6 +70,42 @@ describe('formatNrwEventDate', () => {
 
     test('is empty for a value that is not a date', () => {
         expect(formatNrwEventDate('unknown')).toBe('');
+    });
+});
+
+describe('formatNrwEventShortDate', () => {
+    test('leaves out the year', () => {
+        // Arrange: a local date keeps the day stable in every time zone
+        const startAt = new Date(2026, 2, 19, 12).toISOString();
+
+        // Act & Assert
+        expect(formatNrwEventShortDate(startAt)).toBe('19 Mar');
+    });
+
+    test('is empty for a value that is not a date', () => {
+        expect(formatNrwEventShortDate('unknown')).toBe('');
+    });
+});
+
+describe('hasNrwEventReachedTrigger', () => {
+    const now = new Date('2026-03-19T12:00:00Z');
+
+    test('is reached once the trigger threshold moment has passed', () => {
+        const event = { reachesTriggerAt: '2026-03-19T00:00:00Z' };
+
+        expect(hasNrwEventReachedTrigger(event, now)).toBe(true);
+    });
+
+    test('is not reached while the trigger threshold moment is still ahead', () => {
+        const event = { reachesTriggerAt: '2026-03-21T00:00:00Z' };
+
+        expect(hasNrwEventReachedTrigger(event, now)).toBe(false);
+    });
+
+    test('is never reached for an event without a trigger', () => {
+        const event = { reachesTriggerAt: null };
+
+        expect(hasNrwEventReachedTrigger(event, now)).toBe(false);
     });
 });
 

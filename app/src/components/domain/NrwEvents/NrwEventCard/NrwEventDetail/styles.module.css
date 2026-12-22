@@ -18,10 +18,16 @@
 
     .fact {
         display: flex;
+        flex-direction: column;
+        gap: var(--go-ui-spacing-2xs);
+        padding: var(--go-ui-spacing-2xs);
+    }
+
+    .fact-row {
+        display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: var(--go-ui-spacing-3xs);
-        padding: var(--go-ui-spacing-2xs);
     }
 
     .fact-value {
@@ -56,6 +62,6 @@
 
     .timestamps {
         text-align: right;
-        color: var(--go-ui-color-gray-70);
+        color: var(--go-ui-color-text-light);
     }
 }

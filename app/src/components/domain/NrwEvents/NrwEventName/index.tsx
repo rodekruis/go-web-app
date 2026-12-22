@@ -56,7 +56,7 @@ function NrwEventName(props: Props) {
         );
     }
 
-    const name = resolveToString(strings.nrwEventNameWithDate, { hazard, label, date });
+    const name = resolveToString(strings.nrwEventName, { hazard, label });
 
     const hazardIcon = hazardIcons[event.hazardType];
 

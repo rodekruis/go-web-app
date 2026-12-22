@@ -10,6 +10,7 @@ import {
     faClock,
     faDatabase,
     faMap,
+    faTriangleExclamation,
 } from '@fortawesome/pro-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button } from '@ifrc-go/ui';
@@ -26,6 +27,7 @@ import {
 import {
     formatNrwEventDate,
     getNrwSortedForecastSources,
+    hasNrwEventReachedTrigger,
 } from '#utils/nrw/events';
 import NrwAdminAreasContext from '#views/CountryProfileNationalRiskWatch/NrwAdminAreasProvider/NrwAdminAreasContext';
 import {
@@ -69,25 +71,25 @@ function NrwEventDetail(props: Props) {
     }, []);
 
     const now = new Date();
-    const startAt = new Date(event.startAt);
-    const isUpcoming = startAt.getTime() > now.getTime();
-    const startDate = formatNrwEventDate(event.startAt);
+    const isUpcoming = event.eventStatus === 'imminent';
+    const hasReachedTrigger = hasNrwEventReachedTrigger(event, now);
     const canDrillUp = isDefined(parentAdminArea) || isDefined(selectedAdminArea);
 
-    function getRelativeStart() {
-        const daysUntilStart = getNumberOfDays(now, startAt);
+    function formatUpcomingDate(value: string): string {
+        const daysUntil = getNumberOfDays(now, new Date(value));
+        const date = formatNrwEventDate(value);
 
-        if (daysUntilStart === 0) {
-            return strings.nrwEventDetailStartsToday;
+        if (daysUntil === 0) {
+            return resolveToString(strings.nrwEventDetailUpcomingToday, { date });
         }
 
-        if (daysUntilStart === 1) {
-            return strings.nrwEventDetailStartsTomorrow;
+        if (daysUntil === 1) {
+            return resolveToString(strings.nrwEventDetailUpcomingTomorrow, { date });
         }
 
         return resolveToString(
-            strings.nrwEventDetailStartsInDays,
-            { days: daysUntilStart },
+            strings.nrwEventDetailUpcomingInDays,
+            { days: daysUntil, date },
         );
     }
 
@@ -99,27 +101,44 @@ function NrwEventDetail(props: Props) {
         >
             <div className={styles.panels}>
                 <div className={styles.fact}>
-                    <FontAwesomeIcon className={styles.icon} icon={faClock} />
-                    {isUpcoming
-                        ? strings.nrwEventDetailStartsLabel
-                        : strings.nrwEventDetailStartedLabel}
-                    <span className={styles.factValue}>
+                    <div className={styles.factRow}>
+                        <FontAwesomeIcon className={styles.icon} icon={faClock} />
                         {isUpcoming
-                            ? resolveToString(
-                                strings.nrwEventDetailStartValue,
-                                { relative: getRelativeStart(), date: startDate },
-                            )
-                            : startDate}
-                    </span>
+                            ? strings.nrwEventDetailStartUpcomingLabel
+                            : strings.nrwEventDetailStartReachedLabel}
+                        <span className={styles.factValue}>
+                            {isUpcoming
+                                ? formatUpcomingDate(event.startAt)
+                                : formatNrwEventDate(event.startAt)}
+                        </span>
+                    </div>
+                    {isDefined(event.reachesTriggerAt) && (
+                        <div className={styles.factRow}>
+                            <FontAwesomeIcon
+                                className={styles.icon}
+                                icon={faTriangleExclamation}
+                            />
+                            {hasReachedTrigger
+                                ? strings.nrwEventDetailTriggerReachedLabel
+                                : strings.nrwEventDetailTriggerUpcomingLabel}
+                            <span className={styles.factValue}>
+                                {hasReachedTrigger
+                                    ? formatNrwEventDate(event.reachesTriggerAt)
+                                    : formatUpcomingDate(event.reachesTriggerAt)}
+                            </span>
+                        </div>
+                    )}
                 </div>
                 <div className={styles.fact}>
-                    <FontAwesomeIcon className={styles.icon} icon={faBullhorn} />
-                    {strings.nrwEventDetailAdvisoryLabel}
-                    <span className={styles.factValue}>
-                        {event.trigger
-                            ? strings.nrwEventDetailAdvisoryTrigger
-                            : strings.nrwEventDetailAdvisoryAlert}
-                    </span>
+                    <div className={styles.factRow}>
+                        <FontAwesomeIcon className={styles.icon} icon={faBullhorn} />
+                        {strings.nrwEventDetailAdvisoryLabel}
+                        <span className={styles.factValue}>
+                            {isDefined(event.reachesTriggerAt)
+                                ? strings.nrwEventDetailAdvisoryTrigger
+                                : strings.nrwEventDetailAdvisoryAlert}
+                        </span>
+                    </div>
                 </div>
                 <div className={styles.panel}>
                     <div className={styles.panelHeading}>

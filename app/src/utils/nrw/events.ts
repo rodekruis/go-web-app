@@ -27,11 +27,24 @@ const forecastSourceOrder: NrwForecastSource['name'][] = [
     'worldpop',
 ];
 
-// Shared by the event name and the event detail so the dates of one event always match
+// Shared by the event name, chips and detail so the dates of one event always match
 const eventDateFormat = 'dd MMM yyyy';
+const eventShortDateFormat = 'dd MMM';
 
 export function formatNrwEventDate(value: string): string {
     return formatDate(value, eventDateFormat) ?? '';
+}
+
+export function formatNrwEventShortDate(value: string): string {
+    return formatDate(value, eventShortDateFormat) ?? '';
+}
+
+export function hasNrwEventReachedTrigger(
+    event: Pick<NrwEvent, 'reachesTriggerAt'>,
+    now: Date,
+): boolean {
+    return isDefined(event.reachesTriggerAt)
+        && new Date(event.reachesTriggerAt).getTime() <= now.getTime();
 }
 
 function getForecastSourceRank(forecastSource: NrwForecastSource): number {
