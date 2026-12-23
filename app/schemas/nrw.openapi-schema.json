@@ -11,101 +11,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TerminusHealthCheckResult"
+                    }
+                  ],
                   "properties": {
                     "status": {
-                      "type": "string",
                       "enum": [
                         "ok",
                         "degraded"
                       ],
                       "example": "ok"
                     },
-                    "info": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up",
-                          "responseTime": 12
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
                     "error": {
-                      "type": "object",
-                      "example": {},
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
+                      "example": {}
                     },
                     "details": {
-                      "type": "object",
                       "example": {
                         "database": {
                           "status": "up",
                           "responseTime": 12
                         }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
                       }
                     }
                   }
@@ -118,81 +45,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TerminusHealthCheckResult"
+                    }
+                  ],
                   "properties": {
                     "status": {
-                      "type": "string",
                       "enum": [
                         "error",
                         "shutting_down"
                       ],
                       "example": "error"
                     },
-                    "info": {
-                      "type": "object",
-                      "example": {
-                        "database": {
-                          "status": "up",
-                          "responseTime": 12
-                        }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
-                    },
                     "error": {
-                      "type": "object",
                       "example": {
                         "redis": {
                           "status": "down",
                           "message": "Could not connect",
                           "responseTime": 3005
                         }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
-                      },
-                      "nullable": true
+                      }
                     },
                     "details": {
-                      "type": "object",
                       "example": {
                         "database": {
                           "status": "up",
@@ -203,27 +78,6 @@
                           "message": "Could not connect",
                           "responseTime": 3005
                         }
-                      },
-                      "additionalProperties": {
-                        "type": "object",
-                        "required": [
-                          "status"
-                        ],
-                        "properties": {
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "up",
-                              "degraded",
-                              "down"
-                            ]
-                          },
-                          "responseTime": {
-                            "type": "number",
-                            "description": "Time the health indicator took to respond, in ms"
-                          }
-                        },
-                        "additionalProperties": true
                       }
                     }
                   }
@@ -386,8 +240,10 @@
             "name": "hazardTypes",
             "required": false,
             "in": "query",
-            "description": "Hazard types to mock. Select one or more. If omitted, all hazard types configured for the country are mocked.",
             "schema": {
+              "default": [
+                "floods"
+              ],
               "type": "array",
               "items": {
                 "type": "string",
@@ -398,7 +254,8 @@
                   "compoundFloods"
                 ]
               }
-            }
+            },
+            "description": "Hazard types to mock. Select one or more. If omitted, all hazard types are mocked."
           },
           {
             "name": "countryCodes",
@@ -763,7 +620,7 @@
     },
     "/admin-areas": {
       "get": {
-        "description": "Example current use: GET /admin-areas?filter=countryCodeIso3='ETH' AND adminLevel=2",
+        "description": "Example current use: GET /admin-areas?filter=countryCodeIso3='ETH' AND adminLevel=2. Geometries are in EPSG:4326, unless the pg_featureserv `crs` parameter requests a different CRS.",
         "operationId": "AdminAreasController_getAdminAreas",
         "parameters": [
           {
@@ -780,7 +637,8 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "example": 10000
             }
           },
           {
@@ -1127,7 +985,7 @@
     },
     "/geo-features": {
       "get": {
-        "description": "Example: GET /geo-features?filter=countryCodeIso3='ETH' AND \"layerName\"='glofasStations'",
+        "description": "Example: GET /geo-features?filter=countryCodeIso3='ETH' AND \"layerName\"='glofasStations'. Geometries are in EPSG:4326, unless the pg_featureserv `crs` parameter requests a different CRS.",
         "operationId": "GeoFeaturesController_getGeoFeatures",
         "parameters": [],
         "responses": {
@@ -1764,7 +1622,7 @@
     }
   },
   "info": {
-    "title": "Swagger api-service [DEV]",
+    "title": "[DEV] NRW Swagger",
     "description": "",
     "contact": {}
   },
@@ -1772,6 +1630,107 @@
   "servers": [],
   "components": {
     "schemas": {
+      "TerminusHealthIndicatorResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "degraded",
+              "down"
+            ],
+            "description": "The status of this health indicator"
+          },
+          "responseTime": {
+            "type": "number",
+            "description": "Time the health indicator took to respond, in ms"
+          },
+          "cachedResponse": {
+            "type": "boolean",
+            "description": "Whether this result was served from the cache"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "TerminusHealthCheckResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "ok",
+              "degraded",
+              "shutting_down"
+            ],
+            "example": "ok"
+          },
+          "info": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "example": {
+              "database": {
+                "status": "up",
+                "responseTime": 12
+              }
+            },
+            "nullable": true
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "example": {},
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "example": {
+              "database": {
+                "status": "up",
+                "responseTime": 12
+              }
+            }
+          }
+        },
+        "required": [
+          "status",
+          "details"
+        ]
+      },
       "SecretDto": {
         "type": "object",
         "properties": {
@@ -1789,11 +1748,13 @@
         "properties": {
           "latitude": {
             "type": "number",
-            "example": 0.35
+            "example": 0.35,
+            "description": "In EPSG:4326 (degrees)"
           },
           "longitude": {
             "type": "number",
-            "example": 32.6
+            "example": 32.6,
+            "description": "In EPSG:4326 (degrees)"
           }
         },
         "required": [
@@ -2012,10 +1973,10 @@
           "crs": {
             "type": "string",
             "enum": [
-              "EPSG:4326",
-              "EPSG:3857"
+              "EPSG:4326"
             ],
-            "example": "EPSG:4326"
+            "example": "EPSG:4326",
+            "description": "CRS of the extent and of the raster data"
           },
           "nodata": {
             "type": "number",
@@ -2037,10 +1998,10 @@
           "crs": {
             "type": "string",
             "enum": [
-              "EPSG:4326",
               "EPSG:3857"
             ],
-            "example": "EPSG:3857"
+            "example": "EPSG:3857",
+            "description": "CRS of the extent and of the rows of the coloured image"
           }
         },
         "required": [
@@ -2338,7 +2299,12 @@
             "example": "base64-encoded-greyscale-png"
           },
           "extent": {
-            "$ref": "#/components/schemas/RasterExtentDto"
+            "description": "Extent of the raster in EPSG:4326 (degrees)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RasterExtentDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2580,7 +2546,7 @@
           },
           "moreInfoLabel": {
             "type": "string",
-            "example": "WorldPop :: Population Counts"
+            "example": "WorldPop: Population Counts"
           },
           "moreInfoUrl": {
             "type": "string",
@@ -2816,9 +2782,6 @@
               "high"
             ]
           },
-          "trigger": {
-            "type": "boolean"
-          },
           "centroid": {
             "type": "object",
             "example": {
@@ -2830,13 +2793,16 @@
             "type": "string",
             "example": "2026-03-20T23:59:59Z"
           },
-          "reachesPeakAlertClassAt": {
+          "reachesTriggerAt": {
             "type": "string",
-            "example": "2026-03-20T23:59:59Z"
+            "nullable": true,
+            "example": "2026-03-20T00:00:00Z",
+            "description": "When the event reaches the trigger alert class. Only set for events with a trigger: once given, the trigger stays until the event closes. Until it is reached, it follows the latest forecast."
           },
           "endAt": {
             "type": "string",
-            "example": "2026-03-20T23:59:59Z"
+            "example": "2026-03-20T23:59:59Z",
+            "description": "Until when the event is shown: the end of its last above-threshold forecast interval, or, if that is before the next forecast is due, the moment the forecast becomes stale."
           },
           "firstIssuedAt": {
             "type": "string",
@@ -2886,10 +2852,9 @@
           "hazardType",
           "forecastSources",
           "alertClass",
-          "trigger",
           "centroid",
           "startAt",
-          "reachesPeakAlertClassAt",
+          "reachesTriggerAt",
           "endAt",
           "firstIssuedAt",
           "lastUpdatedAt",
@@ -3061,7 +3026,7 @@
             ]
           },
           "coordinates": {
-            "description": "Coordinates array; structure depends on geometry type.",
+            "description": "Coordinates array in EPSG:4326, as [longitude, latitude]; structure depends on geometry type.",
             "example": [
               [
                 [
@@ -3284,10 +3249,31 @@
           },
           "geometry": {
             "type": "object",
+            "description": "GeoJSON MultiPolygon geometry in EPSG:4326, as [longitude, latitude], without a 'crs' member",
             "example": {
-              "type": "Feature",
-              "geometry": {},
-              "properties": {}
+              "type": "MultiPolygon",
+              "coordinates": [
+                [
+                  [
+                    [
+                      36.7,
+                      -1.4
+                    ],
+                    [
+                      37.1,
+                      -1.4
+                    ],
+                    [
+                      37.1,
+                      -1.2
+                    ],
+                    [
+                      36.7,
+                      -1.4
+                    ]
+                  ]
+                ]
+              ]
             }
           }
         }
@@ -3485,6 +3471,7 @@
           },
           "geometry": {
             "type": "object",
+            "description": "GeoJSON geometry in EPSG:4326, as [longitude, latitude], without a 'crs' member",
             "example": {
               "type": "Point",
               "coordinates": [

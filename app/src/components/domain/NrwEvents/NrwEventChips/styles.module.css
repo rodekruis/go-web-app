@@ -5,9 +5,8 @@
     gap: var(--go-ui-spacing-2xs);
 
     .chip {
-        text-transform: uppercase;
         font-size: var(--go-ui-font-size-xs);
-        font-weight: var(--go-ui-font-weight-semibold);
+        font-weight: var(--go-ui-font-weight-medium);
 
         /* HACK: use .chip.chip to override .chip.primary */
         &.chip {
@@ -16,25 +15,40 @@
         }
 
         &.alert-class-chip {
-            --color-background: var(--nrw-color-alert);
-            --color-text: var(--nrw-color-alert-contrast);
+            --color-background: var(--nrw-color-alert-light);
+            --color-text: var(--go-ui-color-text);
         }
 
-        &.event-status-chip {
+        &.time-chip {
+            --color-background: var(--nrw-color-time-light);
+            --color-text: var(--nrw-color-time-dark);
+        }
+
+        &.ended-chip {
             --color-background: var(--go-ui-color-gray-30);
             --color-text: var(--go-ui-color-text);
         }
 
         &.trigger-chip {
-            --color-background: var(--go-ui-color-white);
-            --color-text: var(--nrw-color-alert-trigger);
+            --color-background: var(--nrw-color-alert-trigger);
+            --color-text: var(--go-ui-color-white);
         }
     }
 
+    .alert-class-label,
     .event-status-label {
         display: inline-flex;
         align-items: center;
         gap: var(--go-ui-spacing-3xs);
+        white-space: nowrap;
+    }
+
+    .alert-class-dot {
+        flex-shrink: 0;
+        border-radius: var(--go-ui-border-radius-full);
+        background-color: var(--nrw-color-alert);
+        width: var(--go-ui-spacing-2xs);
+        height: var(--go-ui-spacing-2xs);
     }
 
     .event-status-icon svg {

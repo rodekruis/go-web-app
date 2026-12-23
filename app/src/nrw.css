@@ -1,14 +1,20 @@
 :root {
     --nrw-color-alert-low: #ffc635;
     --nrw-color-alert-low-tint: #fff9ea;
+    --nrw-color-alert-low-light: #fff5d9;
 
     --nrw-color-alert-medium: #ff6e00;
     --nrw-color-alert-medium-tint: #fff5ea;
+    --nrw-color-alert-medium-light: #ffebd9;
 
     --nrw-color-alert-high: #f5333f;
     --nrw-color-alert-high-tint: #fef1f2;
+    --nrw-color-alert-high-light: #fdd9da;
 
     --nrw-color-alert-trigger: #c01825;
+
+    --nrw-color-time-light: #e1ecfa;
+    --nrw-color-time-dark: #0f3e76;
 
     --nrw-color-forecast-median: #3163a0;
     --nrw-color-forecast-range: #cbddf2;
@@ -24,17 +30,20 @@
 .nrw-alert-low {
     --nrw-color-alert: var(--nrw-color-alert-low);
     --nrw-color-alert-tint: var(--nrw-color-alert-low-tint);
+    --nrw-color-alert-light: var(--nrw-color-alert-low-light);
     --nrw-color-alert-contrast: var(--go-ui-color-text);
 }
 
 .nrw-alert-medium {
     --nrw-color-alert: var(--nrw-color-alert-medium);
     --nrw-color-alert-tint: var(--nrw-color-alert-medium-tint);
+    --nrw-color-alert-light: var(--nrw-color-alert-medium-light);
     --nrw-color-alert-contrast: var(--go-ui-color-white);
 }
 
 .nrw-alert-high {
     --nrw-color-alert: var(--nrw-color-alert-high);
     --nrw-color-alert-tint: var(--nrw-color-alert-high-tint);
+    --nrw-color-alert-light: var(--nrw-color-alert-high-light);
     --nrw-color-alert-contrast: var(--go-ui-color-white);
 }

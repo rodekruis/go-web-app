@@ -3,16 +3,28 @@ import {
     InfoPopup,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { _cs } from '@togglecorp/fujs';
+import { resolveToString } from '@ifrc-go/ui/utils';
+import {
+    _cs,
+    isDefined,
+} from '@togglecorp/fujs';
 
 import { alertClassNames } from '#utils/nrw/colors';
+import {
+    formatNrwEventDate,
+    formatNrwEventShortDate,
+    hasNrwEventReachedTrigger,
+} from '#utils/nrw/events';
 import { type NrwEvent } from '#views/CountryProfileNationalRiskWatch/types';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 // Pick NrwEvent props used in the NrwEventChips component
-type NrwEventChipsEvent = Pick<NrwEvent, 'alertClass' | 'eventStatus' | 'trigger'>;
+type NrwEventChipsEvent = Pick<
+    NrwEvent,
+    'alertClass' | 'eventStatus' | 'startAt' | 'reachesTriggerAt'
+>;
 
 interface Props {
     className?: string;
@@ -31,10 +43,23 @@ function NrwEventChips(props: Props) {
     };
 
     const statusLabels: Record<NrwEvent['eventStatus'], string> = {
-        imminent: strings.nrwEventChipsStatusImminent,
-        ongoing: strings.nrwEventChipsStatusOngoing,
+        imminent: resolveToString(
+            strings.nrwEventChipsStatusImminent,
+            { date: formatNrwEventDate(event.startAt) },
+        ),
+        ongoing: resolveToString(
+            strings.nrwEventChipsStatusOngoing,
+            { date: formatNrwEventShortDate(event.startAt) },
+        ),
         ended: strings.nrwEventChipsStatusEnded,
     };
+
+    const alertClassLabel = (
+        <span className={styles.alertClassLabel}>
+            <span className={styles.alertClassDot} />
+            {alertClassLabels[event.alertClass]}
+        </span>
+    );
 
     const eventStatusLabel = (
         <span className={styles.eventStatusLabel}>
@@ -48,6 +73,15 @@ function NrwEventChips(props: Props) {
         </span>
     );
 
+    function getTriggerLabel(reachesTriggerAt: string): string {
+        return hasNrwEventReachedTrigger({ reachesTriggerAt }, new Date())
+            ? strings.nrwEventChipsTriggerReached
+            : resolveToString(
+                strings.nrwEventChipsTriggerUpcoming,
+                { date: formatNrwEventDate(reachesTriggerAt) },
+            );
+    }
+
     return (
         <div className={_cs(styles.nrwEventChips, className)}>
             <Chip
@@ -57,18 +91,23 @@ function NrwEventChips(props: Props) {
                     alertClassNames[event.alertClass],
                 )}
                 name="alertClass"
-                label={alertClassLabels[event.alertClass]}
+                label={alertClassLabel}
             />
             <Chip
-                className={_cs(styles.chip, styles.eventStatusChip)}
+                className={_cs(
+                    styles.chip,
+                    event.eventStatus === 'ended'
+                        ? styles.endedChip
+                        : styles.timeChip,
+                )}
                 name="eventStatus"
                 label={eventStatusLabel}
             />
-            {event.trigger && (
+            {isDefined(event.reachesTriggerAt) && (
                 <Chip
                     className={_cs(styles.chip, styles.triggerChip)}
                     name="trigger"
-                    label={strings.nrwEventChipsTriggerReached}
+                    label={getTriggerLabel(event.reachesTriggerAt)}
                 />
             )}
         </div>

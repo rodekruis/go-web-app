@@ -4,10 +4,11 @@
         "nrwEventChipsAlertClassLow": "Low",
         "nrwEventChipsAlertClassMedium": "Medium",
         "nrwEventChipsAlertClassHigh": "High",
-        "nrwEventChipsStatusImminent": "Imminent",
-        "nrwEventChipsStatusOngoing": "Ongoing",
+        "nrwEventChipsStatusImminent": "Starts: {date}",
+        "nrwEventChipsStatusOngoing": "{date} - ongoing",
         "nrwEventChipsStatusEnded": "Ended",
         "nrwEventChipsStatusEndedDescription": "This event has ended and is kept for reference.",
-        "nrwEventChipsTriggerReached": "Trigger reached"
+        "nrwEventChipsTriggerUpcoming": "Trigger: {date}",
+        "nrwEventChipsTriggerReached": "Triggered"
     }
 }
