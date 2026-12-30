@@ -5,7 +5,7 @@ inputs:
   buildOutputDir:
     description: Directory where the build output is written.
     required: false
-    default: 'build'
+    default: 'packages/nrw/build'
 
 outputs:
   build_version:
@@ -30,7 +30,7 @@ runs:
 
     - name: Build
       shell: bash
-      run: pnpm build
+      run: pnpm -F @ifrc-go/nrw build
 
     - name: Set VERSION of build/deployment
       id: build-version
