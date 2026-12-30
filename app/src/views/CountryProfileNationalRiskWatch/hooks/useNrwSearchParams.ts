@@ -226,8 +226,8 @@ function useNrwSearchParams() {
         [navigate],
     );
 
-    // Every "moveend" writes the map view, also after a fit-bounds, so a history
-    // entry per map view would let the back button land on a view that moves on again.
+    // The map writes its view every time it comes to rest, also after a fit-bounds, so a
+    // history entry per map view would let the back button land on a view that moves on again.
     const handleMapViewChange: MapViewChangeHandler = useCallback(
         (newZoom, newLatitude, newLongitude) => {
             const zoom = roundZoomForUrl(newZoom);
@@ -278,13 +278,23 @@ function useNrwSearchParams() {
     // The drill starts again at the top when the admin area is cleared.
     const handleUrlPlaceCodeChange: UrlPlaceCodeChangeHandler = useCallback(
         (placeCode, options) => {
+            const replace = options?.replace ?? false;
+
             setSearchParams((params) => {
                 if (isDefined(placeCode)) {
                     params.set('placeCode', placeCode);
                 } else {
                     params.delete('placeCode');
                 }
-            }, options?.replace ?? false);
+                // A new history entry gets its map view once the map comes to rest on the
+                // admin area. Until then it has none, so the back button fits the map to the
+                // admin area, also when another move interrupted the one to it.
+                if (!replace) {
+                    params.delete('z');
+                    params.delete('lat');
+                    params.delete('lon');
+                }
+            }, replace);
         },
         [setSearchParams],
     );

@@ -208,7 +208,8 @@ describe('useNrwSearchParams', () => {
             });
 
             // Assert
-            // Every "moveend" writes the map view, so it must not add a history entry.
+            // The map writes its view every time it comes to rest, so it must not add a
+            // history entry.
             expect(rendered.result.current.navigationType).toBe('REPLACE');
             expect(rendered.searchParams.get('z')).toBe('5.13');
             expect(rendered.searchParams.get('lat')).toBe('-13.123457');
@@ -359,7 +360,7 @@ describe('useNrwSearchParams', () => {
             });
 
             // Act
-            // The fit-bounds animation after a selection ends with a "moveend", so
+            // The map comes to rest after the fit-bounds animation of a selection, so
             // this write must build on the url that the selection wrote.
             act(() => {
                 rendered.result.current.params.handleMapViewChange(
@@ -386,7 +387,7 @@ describe('useNrwSearchParams', () => {
             });
 
             // The map container keeps the handler of an earlier render in a ref, so
-            // the "moveend" at the end of a fit-bounds animation can call this one.
+            // the map can call this one when it comes to rest after a fit-bounds animation.
             const { handleMapViewChange } = rendered.result.current.params;
 
             act(() => {
@@ -425,7 +426,7 @@ describe('useNrwSearchParams', () => {
 
         test('drilling into an admin area keeps it in the url, drilling up to the top drops it', () => {
             // Arrange
-            const rendered = renderNrwSearchParams('/?event=42&layers=exposedPopulation&z=5');
+            const rendered = renderNrwSearchParams('/?event=42&layers=exposedPopulation');
 
             // Act
             act(() => {
@@ -436,7 +437,7 @@ describe('useNrwSearchParams', () => {
             expect(rendered.result.current.navigationType).toBe('PUSH');
             expect(rendered.searchParams.get('placeCode')).toBe('MW201');
             expect(Array.from(rendered.searchParams.keys()).sort())
-                .toEqual(['event', 'layers', 'placeCode', 'z']);
+                .toEqual(['event', 'layers', 'placeCode']);
             expect(rendered.result.current.params.placeCodeFromUrlParams).toBe('MW201');
 
             // Act
@@ -447,13 +448,25 @@ describe('useNrwSearchParams', () => {
             // Assert
             expect(rendered.result.current.navigationType).toBe('PUSH');
             expect(rendered.searchParams.has('placeCode')).toBe(false);
-            expect(rendered.searchParams.get('z')).toBe('5');
             expect(rendered.result.current.params.placeCodeFromUrlParams).toBeUndefined();
+        });
+
+        test('drilling down or up starts a history entry without the map view of the one before', () => {
+            // Arrange
+            const rendered = renderNrwSearchParams('/?event=42&z=5&lat=-13.1&lon=34.9');
+
+            // Act
+            act(() => {
+                rendered.result.current.params.handleUrlPlaceCodeChange('MW201' as PlaceCode);
+            });
+
+            // Assert
+            expect(Array.from(rendered.searchParams.keys()).sort()).toEqual(['event', 'placeCode']);
         });
 
         test('correcting the admin area replaces the url, so the back button skips it', () => {
             // Arrange
-            const rendered = renderNrwSearchParams('/?event=42&placeCode=MW201');
+            const rendered = renderNrwSearchParams('/?event=42&placeCode=MW201&z=5');
 
             // Act
             act(() => {
@@ -467,6 +480,8 @@ describe('useNrwSearchParams', () => {
             expect(rendered.result.current.navigationType).toBe('REPLACE');
             expect(rendered.searchParams.has('placeCode')).toBe(false);
             expect(rendered.searchParams.get('event')).toBe('42');
+            // The map does not move, so the map view stays.
+            expect(rendered.searchParams.get('z')).toBe('5');
         });
 
         test('the back button returns to the admin area drilled into before', () => {
