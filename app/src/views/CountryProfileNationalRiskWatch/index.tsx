@@ -70,7 +70,7 @@ export function Component() {
         >
             {!countriesPending && (
                 <NationalRiskWatch
-                    apiEndpoint={nrwApi}
+                    apiEndpoint={nrwApi ?? ''}
                     mapboxAccessToken={mbtoken}
                     navigation={navigation}
                     // Without a valid country the risk watch shows its invalid country message.

@@ -4,9 +4,11 @@ import {
 } from 'react-router-dom';
 import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { isTruthyString } from '@togglecorp/fujs';
 
 import NavigationTab from '#components/NavigationTab';
 import TabPage from '#components/TabPage';
+import { nrwApi } from '#config';
 import { type CountryOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -32,12 +34,14 @@ export function Component() {
                 >
                     {strings.riskWatchTabTitle}
                 </NavigationTab>
-                <NavigationTab
-                    to="countryProfileNationalRiskWatch"
-                    urlParams={{ countryId }}
-                >
-                    {strings.nationalRiskWatchTabTitle}
-                </NavigationTab>
+                {isTruthyString(nrwApi) && (
+                    <NavigationTab
+                        to="countryProfileNationalRiskWatch"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.nationalRiskWatchTabTitle}
+                    </NavigationTab>
+                )}
                 <NavigationTab
                     to="countryProfilePreviousEvents"
                     urlParams={{ countryId }}

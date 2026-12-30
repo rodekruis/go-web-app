@@ -3,7 +3,9 @@ import {
     Navigate,
     useParams,
 } from 'react-router-dom';
+import { isTruthyString } from '@togglecorp/fujs';
 
+import { nrwApi } from '#config';
 import { unwrapRoute } from '#utils/routes';
 
 import Auth from '../Auth';
@@ -1351,7 +1353,11 @@ const wrappedRoutes = {
     eapSummaryExport,
 };
 
-export const unwrappedRoutes = unwrapRoute(Object.values(wrappedRoutes));
+export const unwrappedRoutes = unwrapRoute(
+    Object.values(wrappedRoutes).filter((route) => (
+        route !== wrappedRoutes.countryProfileNationalRiskWatch || isTruthyString(nrwApi)
+    )),
+);
 
 export default wrappedRoutes;
 
