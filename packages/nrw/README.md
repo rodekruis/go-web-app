@@ -1,11 +1,119 @@
-# National Risk Watch package
+# National Risk Watch
 
-`@ifrc-go/nrw` contains the National Risk Watch (NRW) frontend. Two apps use the same code:
+National Risk Watch (NRW) forecasts early warning alerts, sends notifications and shows which people and places are at risk. It helps people make decisions.
+
+This package, `@ifrc-go/nrw`, contains the frontend. Two apps use the same code:
 
 - The GO web app shows NRW under Country > Country Profile > National Risk Watch
-- The package builds the NRW Portal as a separate site without GO navigation
+- The package builds the NRW Portal as a separate (standalone) site without GO navigation
 
-See [NRW.md](../../NRW.md) for the first setup.
+The data pipelines and the backend are in the [NRW repository](https://github.com/rodekruis/NRW).
+
+## Getting started
+
+Run all commands from the repository root.
+
+### Run the portal
+
+1. Start the [NRW backend services](https://github.com/rodekruis/NRW/blob/main/services) and fill the database. See the [NRW README](https://github.com/rodekruis/NRW/blob/main/README.md)
+2. Install the dependencies. You need a Font Awesome token: `FONTAWESOME_API_KEY=XXXX pnpm install`
+3. Copy [`packages/nrw/sample.env`](./sample.env) to `packages/nrw/.env` and set the values you need
+4. Generate the API types: `pnpm -F @ifrc-go/nrw generate:type`
+5. Run `pnpm -F @ifrc-go/nrw start` and open `http://localhost:3001`
+
+### Run NRW inside the GO app
+
+First do steps 1 and 2 above. Then:
+
+1. Get the submodules: `git submodule update --init --recursive`. This needs [SSH access to GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
+2. Set up and start the GO backend. See the [go-api README](../../go-api/README.md)
+3. Create `app/.env` with the variables in [`app/env.ts`](../../app/env.ts). Set `APP_NRW_API_ENDPOINT`, or the National Risk Watch tab does not appear
+4. Generate the API types: `pnpm generate:type`
+5. Run `pnpm start` and open `http://localhost:3000`
+6. Go to Country > Country Profile > National Risk Watch
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `pnpm -F @ifrc-go/nrw start` | Run the standalone app at `http://localhost:3001` |
+| `pnpm start` | Run the GO app at `http://localhost:3000` |
+| `pnpm -F @ifrc-go/nrw test` | Run unit tests |
+| `pnpm -F @ifrc-go/nrw typecheck` | Check types |
+| `pnpm -F @ifrc-go/nrw lint` | Run ESLint and Stylelint |
+| `pnpm lint:unused` | Find unused files, exports and dependencies |
+| `pnpm -F @ifrc-go/nrw build` | Build the standalone app |
+| `pnpm -F @ifrc-go/nrw generate:type` | Generate types from the OpenAPI schema |
+
+You can run both apps at the same time. The GO app uses the source code of the package directly. You see your changes in both apps without building the package.
+
+## Structure
+
+```
+packages/nrw/
+├── env.ts               environment variables of the standalone app
+├── schemas/             OpenAPI schema of the NRW API
+└── src/
+    ├── index.ts         what the GO app can import
+    ├── NationalRiskWatch/   main component and dashboard
+    ├── components/      events, map, legend, PDF export
+    ├── contexts/
+    ├── hooks/
+    ├── utils/           helpers and API requests
+    └── standalone/      entry point of the NRW Portal
+```
+
+## Working on the code
+
+- Put NRW code in `packages/nrw` and GO app code in `app/`
+- Do not import from `app/` into the package. You can use `@ifrc-go/ui` and `@ifrc-go/icons`
+- Read `import.meta.env` only in `src/standalone/`. All other code gets these values as props (component inputs)
+- Add NRW dependencies to `packages/nrw/package.json`
+- Export only what the GO app needs from `src/index.ts`
+- Check each change in the standalone app, the GO app and the PDF export
+
+### Imports
+
+Use `#nrw/...` for files two or more folders up, such as `#nrw/hooks/useNrwLegend`. This alias (short import path) points to the `packages/nrw/src` folder. Use a relative path for closer files.
+
+Do not use the GO aliases (`#components`, `#hooks`, `#utils`) here.
+
+### The component
+
+`NationalRiskWatch` is the main component. The app that shows it passes everything it needs as props.
+
+| Prop | Use |
+|---|---|
+| `apiEndpoint` | Base URL of the NRW API |
+| `mapboxAccessToken` | Mapbox token |
+| `navigation` | Reads and changes the URL search. The GO app uses react-router. The standalone app uses the browser history |
+| `countries` | ISO3 (three-letter) country codes. If you leave it out, the component uses the `countries` URL parameter |
+| `variant` | Use `section` (default) to show it inside a page. Use `page` for the standalone layout, with navigation bar and PDF export |
+
+### Environment variables
+
+Standalone variables are in `packages/nrw/env.ts`. To add one for shared code:
+
+1. Add it to `packages/nrw/env.ts`, `packages/nrw/sample.env` and `src/standalone/config.ts`
+2. Add a prop to `NationalRiskWatch` and pass it in `src/standalone/App`
+3. Add the variable to `app/env.ts` as optional, and to `app/src/config.ts`. Pass the prop in the GO page
+4. Set it in the `deploy_*_nrw.yml` and `ci.yml` workflows
+
+### Text
+
+Each component keeps its text in a nearby `i18n.json` file. The standalone app always shows English text. The GO app shows translations. After you change text, run `pnpm lint:translation` in the `app/` folder.
+
+### API types
+
+Do this when the NRW backend API changes:
+
+1. Copy `services/api-service/nrw.openapi-schema.json` from the NRW repository to `packages/nrw/schemas/nrw.openapi-schema.json`
+2. Run `pnpm -F @ifrc-go/nrw generate:type`
+3. Commit the new schema. Git ignores the generated types, and CI creates them from the schema
+
+### Flood depth legend
+
+The colours and labels of the flood depth legend are in `packages/nrw/src/utils/colors.ts`. The API does not provide them. They are a copy of `FLOOD_DEPTH_CONFIG` in `services/api-service/src/utils/raster-colorization.helper.ts` in the NRW repository. When you change one, change the other too. The legend currently shows `<0.1 m` and `>1.5 m`.
 
 ## Why NRW is a separate package
 
@@ -52,79 +160,6 @@ Daily work:
 | The package has its own API request code | It only calls the NRW API and does not depend on the request code of the GO app |
 | The package has one import alias, `#nrw` | The GO aliases, such as `#components`, already point to `app/src` when GO compiles the package |
 
-## Structure
-
-```
-packages/nrw/
-├── env.ts               environment variables of the standalone app
-├── schemas/             OpenAPI schema of the NRW API
-└── src/
-    ├── index.ts         what the GO app can import
-    ├── NationalRiskWatch/   main component and dashboard
-    ├── components/      events, map, legend, PDF export
-    ├── contexts/
-    ├── hooks/
-    ├── utils/           helpers and API requests
-    └── standalone/      entry point of the NRW Portal
-```
-
-## Commands
-
-Run these commands from the repository root.
-
-| Command | Use |
-|---|---|
-| `pnpm -F @ifrc-go/nrw start` | Run the standalone app at `http://localhost:3001` |
-| `pnpm start` | Run the GO app at `http://localhost:3000` |
-| `pnpm -F @ifrc-go/nrw test` | Run unit tests |
-| `pnpm -F @ifrc-go/nrw typecheck` | Check types |
-| `pnpm -F @ifrc-go/nrw lint` | Run ESLint and Stylelint |
-| `pnpm lint:unused` | Find unused files, exports and dependencies |
-| `pnpm -F @ifrc-go/nrw build` | Build the standalone app |
-| `pnpm -F @ifrc-go/nrw generate:type` | Generate types from the OpenAPI schema |
-
-You can run both apps at the same time. The GO app uses the source code of the package directly. You see your changes in both apps without building the package.
-
-## Working on the code
-
-- Put NRW code in `packages/nrw` and GO app code in `app/`
-- Do not import from `app/` into the package. You can use `@ifrc-go/ui` and `@ifrc-go/icons`
-- Read `import.meta.env` only in `src/standalone/`. All other code gets these values as props (component inputs)
-- Add NRW dependencies to `packages/nrw/package.json`
-- Export only what the GO app needs from `src/index.ts`
-- Check each change in the standalone app, the GO app and the PDF export
-
-### Imports
-
-Use `#nrw/...` for files two or more folders up, such as `#nrw/hooks/useNrwLegend`. This alias (short import path) points to the `packages/nrw/src` folder. Use a relative path for closer files.
-
-Do not use the GO aliases (`#components`, `#hooks`, `#utils`) here.
-
-### The component
-
-`NationalRiskWatch` is the main component. The app that shows it passes everything it needs as props.
-
-| Prop | Use |
-|---|---|
-| `apiEndpoint` | Base URL of the NRW API |
-| `mapboxAccessToken` | Mapbox token |
-| `navigation` | Reads and changes the URL search. The GO app uses react-router. The standalone app uses the browser history |
-| `countries` | ISO3 (three-letter) country codes. If you leave it out, the component uses the `countries` URL parameter |
-| `variant` | Use `section` (default) to show it inside a page. Use `page` for the standalone layout, with navigation bar and PDF export |
-
-### Environment variables
-
-Standalone variables are in `packages/nrw/env.ts`. To add one for shared code:
-
-1. Add it to `packages/nrw/env.ts`, `packages/nrw/sample.env` and `src/standalone/config.ts`
-2. Add a prop to `NationalRiskWatch` and pass it in `src/standalone/App`
-3. Add the variable to `app/env.ts` as optional, and to `app/src/config.ts`. Pass the prop in the GO page
-4. Set it in the `deploy_*_nrw.yml` and `ci.yml` workflows
-
-### Text
-
-Each component keeps its text in a nearby `i18n.json` file. The standalone app always shows English text. The GO app shows translations. After you change text, run `pnpm lint:translation` in the `app/` folder.
-
 ## CI and deployment
 
 | Workflow | What it does for NRW |
@@ -133,6 +168,8 @@ Each component keeps its text in a nearby `i18n.json` file. The standalone app a
 | `deploy_test_nrw.yml` | Deploys pull requests and `nrw-develop` to the test site |
 | `deploy_staging_nrw.yml` | Deploys to staging when a release is published |
 | `deploy_prod_nrw.yml` | Deploys to production when someone starts it by hand |
+
+CI and the deploy workflows need the `FONTAWESOME_API_KEY` secret.
 
 The deploy workflows use `.github/actions/build-nrw` to build the app. Then they upload the `packages/nrw/build` folder.
 
