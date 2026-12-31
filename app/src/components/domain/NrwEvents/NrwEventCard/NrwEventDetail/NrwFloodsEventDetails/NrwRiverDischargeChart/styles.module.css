@@ -52,6 +52,20 @@
         }
     }
 
+    .average {
+        line {
+            stroke: var(--go-ui-color-gray-40);
+            stroke-width: 1;
+            stroke-dasharray: 4 3;
+        }
+
+        .average-label {
+            text-transform: uppercase;
+            font-size: 10px;
+            font-weight: var(--go-ui-font-weight-medium);
+        }
+    }
+
     .range {
         fill: var(--nrw-color-forecast-range);
         fill-opacity: 0.65;
