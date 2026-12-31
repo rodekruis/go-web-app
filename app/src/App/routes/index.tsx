@@ -3,8 +3,9 @@ import {
     Navigate,
     useParams,
 } from 'react-router-dom';
+import { isTruthyString } from '@togglecorp/fujs';
 
-import { nrwStandalone } from '#config';
+import { nrwApi } from '#config';
 import { unwrapRoute } from '#utils/routes';
 
 import Auth from '../Auth';
@@ -114,20 +115,6 @@ const home = customWrapRoute({
     wrapperComponent: Auth,
     context: {
         title: 'Home',
-        visibility: 'anything',
-    },
-});
-
-const nrwStandaloneIndex = customWrapRoute({
-    parent: rootLayout,
-    index: true,
-    component: {
-        render: () => import('#views/CountryProfileNationalRiskWatch'),
-        props: {},
-    },
-    wrapperComponent: Auth,
-    context: {
-        title: 'National Risk Watch',
         visibility: 'anything',
     },
 });
@@ -1366,16 +1353,10 @@ const wrappedRoutes = {
     eapSummaryExport,
 };
 
-const standaloneWrappedRoutes = [
-    rootLayout,
-    nrwStandaloneIndex,
-    fourHundredFour,
-];
-
 export const unwrappedRoutes = unwrapRoute(
-    nrwStandalone
-        ? standaloneWrappedRoutes
-        : Object.values(wrappedRoutes),
+    Object.values(wrappedRoutes).filter((route) => (
+        route !== wrappedRoutes.countryProfileNationalRiskWatch || isTruthyString(nrwApi)
+    )),
 );
 
 export default wrappedRoutes;

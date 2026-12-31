@@ -45,9 +45,6 @@ function getUiSourceAliases() {
 export default defineConfig(({ command, mode }) => {
     const isProd = mode === 'production';
     const env = loadEnv(mode, process.cwd(), '')
-    const nrwFaviconPath = `/nrw-favicons/${env.APP_ENVIRONMENT}.svg`;
-    const useNrwFavicon = env.APP_NRW_STANDALONE === 'true'
-        && existsSync(new URL(`./public${nrwFaviconPath}`, import.meta.url));
     const serveUiSource = command === 'serve'
         && mode !== 'test'
         && process.env.GO_UI_FROM_DIST !== 'true';
@@ -88,14 +85,6 @@ export default defineConfig(({ command, mode }) => {
                     id: Number(env.APP_HOTJAR_ID),
                 }) : undefined,
             }),
-            {
-                name: 'nrw-environment-favicon',
-                transformIndexHtml: (html) => (
-                    useNrwFavicon
-                        ? html.replace('/go-icon.svg', nrwFaviconPath)
-                        : html
-                ),
-            },
         ],
         css: {
             devSourcemap: isProd,

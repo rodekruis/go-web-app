@@ -20,7 +20,6 @@ on:
       - ".github/workflows/deploy_test_nrw.yml"
       - ".github/actions/build-nrw/**"
       - ".github/actions/get-swa-api-key/**"
-      - "app/**"
       - "packages/**"
       - "pnpm-lock.yaml"
       - "!**/*.md"
@@ -32,13 +31,12 @@ on:
       - ".github/workflows/deploy_test_nrw.yml"
       - ".github/actions/build-nrw/**"
       - ".github/actions/get-swa-api-key/**"
-      - "app/**"
       - "packages/**"
       - "pnpm-lock.yaml"
       - "!**/*.md"
 
 env:
-  buildOutputDir: build
+  buildOutputDir: packages/nrw/build
 
 jobs:
   build-and-deploy:
@@ -58,13 +56,7 @@ jobs:
       APP_ENVIRONMENT: testing
       APP_MAPBOX_ACCESS_TOKEN: ${{ secrets.APP_MAPBOX_ACCESS_TOKEN }}
       APP_NRW_API_ENDPOINT: ${{ vars.APP_NRW_API_ENDPOINT }}
-      APP_NRW_STANDALONE: true
       FONTAWESOME_API_KEY: ${{ secrets.FONTAWESOME_API_KEY }}
-      # Required by GO build validation but unused in NRW standalone
-      APP_API_ENDPOINT: https://placeholder.example.com/
-      APP_TINY_API_KEY: unused
-      APP_RISK_API_ENDPOINT: https://placeholder.example.com/
-      APP_TRANSLATION_API_ENDPOINT: https://placeholder.example.com/
     steps:
       - uses: actions/checkout@v7
         with:

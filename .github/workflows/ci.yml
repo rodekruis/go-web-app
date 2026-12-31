@@ -5,13 +5,16 @@ on:
   push:
     branches:
       - 'develop'
+      - 'nrw-develop'
+
+permissions:
+  contents: read
 
 env:
   APP_API_ENDPOINT: 'https://goadmin-stage.ifrc.org/'
   APP_ENVIRONMENT: 'development'
   APP_MAPBOX_ACCESS_TOKEN: 'dummy-token'
   APP_RISK_API_ENDPOINT: 'https://go-risk-api-stage.ifrc.org/'
-  APP_NRW_API_ENDPOINT: 'http://localhost:4000/api/'
   APP_TINY_API_KEY: 'dummy-api-key'
   APP_TITLE: 'IFRC Go Test'
   FONTAWESOME_API_KEY: ${{ secrets.FONTAWESOME_API_KEY }}
@@ -262,6 +265,50 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+  nrw:
+    name: Check and build NRW standalone
+    runs-on: ubuntu-latest
+    env:
+      APP_NRW_API_ENDPOINT: 'http://localhost:4000/api/'
+    defaults:
+      run:
+        working-directory: packages/nrw
+    needs: [ui]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-build
+          path: packages
+
+      - name: Generate types
+        run: pnpm generate:type
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint JS
+        run: pnpm lint:js
+
+      - name: Lint CSS
+        run: pnpm lint:css
+
+      - name: Run test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
 
   typos:
     name: Spell Check with Typos

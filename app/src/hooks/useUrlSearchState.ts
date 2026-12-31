@@ -19,14 +19,11 @@ type SearchValueFromUser = string | number | boolean | Date | undefined | null;
 
 type ValueOrSetter<VALUE> = VALUE | ((prevValue: VALUE) => VALUE);
 
-// A module-level default keeps the setter identity stable across renders.
-const defaultNavigateOptions: NavigateOptions = { replace: true };
-
 function useUrlSearchState<VALUE>(
     key: string,
     deserialize: (value: SearchValueFromUrl) => VALUE,
     serialize: (value: VALUE) => SearchValueFromUser,
-    navigateOptions: NavigateOptions = defaultNavigateOptions,
+    navigateOptions: NavigateOptions = { replace: true },
 ) {
     const [searchParams, setSearchParams] = useSearchParams();
     const serializerRef = useRef(serialize);
@@ -54,8 +51,6 @@ function useUrlSearchState<VALUE>(
         [potentialValue],
     );
 
-    // Calling this function in quick succession (also for different params)
-    // will make some calls fail.
     const setValue = useCallback(
         (newValueOrGetNewValue: ValueOrSetter<VALUE>) => {
             setSearchParams(

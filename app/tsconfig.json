@@ -15,7 +15,10 @@
             "#strings/*": ["./src/strings/*"],
             "#utils/*": ["./src/utils/*"],
             "#views/*": ["./src/views/*"],
-            "#routes": ["./src/App/routes"]
+            "#routes": ["./src/App/routes"],
+
+            /* The app compiles @ifrc-go/nrw from its source */
+            "#nrw/*": ["../packages/nrw/src/*"]
         },
 
         "target": "ESNext",

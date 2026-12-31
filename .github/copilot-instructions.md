@@ -9,8 +9,8 @@ Assume backend services are running locally in development environments. This al
 
 Directories that relate to NRW:
 
-- `app/src/views/CountryProfileNationalRiskWatch`: NRW components
-- `app/src/utils/nrw`: NRW helper files
+- `packages/nrw`: the NRW package (`@ifrc-go/nrw`), with the components, helper files and standalone app
+- `app/src/views/CountryProfileNationalRiskWatch`: the GO page that embeds the package
 
 ---
 
@@ -27,9 +27,6 @@ Directories that relate to NRW:
 
 ## Repo notes
 
-- Do not change the following files. We copy them over directly from another repo to share enum and class types:
-  - `app/src/utils/nrw/shared-dtos.ts`
-  - `app/src/utils/nrw/shared-enums.ts`
 - New or edited frontend features must always be checked in all render contexts: standalone mode, embedded mode, and the PDF export
 
 ## Pull requests

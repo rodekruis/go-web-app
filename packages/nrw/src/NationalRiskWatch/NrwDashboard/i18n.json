@@ -1,0 +1,6 @@
+{
+    "namespace": "nrwDashboard",
+    "strings": {
+        "nrwUnsupportedCountriesMessage": "One or more countries are not supported by NRW"
+    }
+}
